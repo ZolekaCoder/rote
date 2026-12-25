@@ -4,3 +4,12 @@ data/store.json
 data/generated
 .impeccable/review
 .impeccable/live
+data/workspaces
+data/config.json
+dist-cli
+
+# real-export statistics stay local
+bench/private/
+
+.DS_Store
+.impeccable/hook.cache.json

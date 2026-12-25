@@ -1,0 +1,1138 @@
+[
+ {
+  "id": "b-060",
+  "task": "discount-margin",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "price": 725,
+    "cost": 287,
+    "discount_percent": 10
+   },
+   "outputs": {
+    "sale_price": 652.5,
+    "margin_percent": 56.02
+   }
+  }
+ },
+ {
+  "id": "b-103",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-072",
+  "task": "name-ideas",
+  "automatable": false
+ },
+ {
+  "id": "b-112",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-081",
+  "task": "caption",
+  "automatable": false
+ },
+ {
+  "id": "b-047",
+  "task": "newsletter-link",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "url": "https://brightbrew.co/shop",
+    "issue": "issue-65"
+   },
+   "outputs": {
+    "link": "https://brightbrew.co/shop?utm_source=newsletter&utm_medium=email&utm_campaign=issue-65"
+   }
+  }
+ },
+ {
+  "id": "b-057",
+  "task": "discount-margin",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "price": 395,
+    "cost": 174,
+    "discount_percent": 10
+   },
+   "outputs": {
+    "sale_price": 355.5,
+    "margin_percent": 51.05
+   }
+  }
+ },
+ {
+  "id": "b-036",
+  "task": "recipe-scale",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "grams": 304
+   },
+   "outputs": {
+    "ounces": 10.72
+   }
+  }
+ },
+ {
+  "id": "b-092",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-101",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-110",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-093",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-094",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-054",
+  "task": "late-fee",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "amount": 4189,
+    "days_late": 109
+   },
+   "outputs": {
+    "fee": 335.12
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-061",
+  "task": "product-copy",
+  "automatable": false
+ },
+ {
+  "id": "b-018",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 1392,
+    "tip_percent": 10,
+    "people": 9
+   },
+   "outputs": {
+    "per_person": 170.13
+   }
+  }
+ },
+ {
+  "id": "b-075",
+  "task": "summarise",
+  "automatable": false
+ },
+ {
+  "id": "b-111",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-068",
+  "task": "customer-reply",
+  "automatable": false
+ },
+ {
+  "id": "b-013",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 4.6
+   },
+   "outputs": {
+    "charge": 142.8
+   }
+  }
+ },
+ {
+  "id": "b-100",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-098",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-074",
+  "task": "name-ideas",
+  "automatable": false
+ },
+ {
+  "id": "b-097",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-085",
+  "task": "strategy",
+  "automatable": false
+ },
+ {
+  "id": "b-090",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-084",
+  "task": "strategy",
+  "automatable": false
+ },
+ {
+  "id": "b-004",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 8945
+   },
+   "outputs": {
+    "vat": 1341.75,
+    "total": 10286.75
+   }
+  }
+ },
+ {
+  "id": "b-067",
+  "task": "customer-reply",
+  "automatable": false
+ },
+ {
+  "id": "b-108",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-089",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-082",
+  "task": "caption",
+  "automatable": false
+ },
+ {
+  "id": "b-019",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 3964,
+    "tip_percent": 12,
+    "people": 5
+   },
+   "outputs": {
+    "per_person": 887.94
+   }
+  }
+ },
+ {
+  "id": "b-012",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 0.7
+   },
+   "outputs": {
+    "charge": 72.6
+   }
+  }
+ },
+ {
+  "id": "b-024",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-07-21",
+    "terms_days": 7
+   },
+   "outputs": {
+    "due_date": "2026-07-28"
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-062",
+  "task": "product-copy",
+  "automatable": false
+ },
+ {
+  "id": "b-006",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 5229
+   },
+   "outputs": {
+    "vat": 784.35,
+    "total": 6013.35
+   }
+  }
+ },
+ {
+  "id": "b-029",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "S3cure!Pass99"
+   },
+   "outputs": {
+    "long_enough": true,
+    "has_digit": true,
+    "has_symbol": true
+   }
+  }
+ },
+ {
+  "id": "b-106",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-077",
+  "task": "summarise",
+  "automatable": false
+ },
+ {
+  "id": "b-114",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-027",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-11-02",
+    "terms_days": 7
+   },
+   "outputs": {
+    "due_date": "2026-11-09"
+   }
+  }
+ },
+ {
+  "id": "b-022",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 1096,
+    "tip_percent": 20,
+    "people": 2
+   },
+   "outputs": {
+    "per_person": 657.6
+   }
+  }
+ },
+ {
+  "id": "b-001",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 2857
+   },
+   "outputs": {
+    "vat": 428.55,
+    "total": 3285.55
+   }
+  }
+ },
+ {
+  "id": "b-043",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 3155,
+    "sales": 15527
+   },
+   "outputs": {
+    "roas": 4.92
+   }
+  }
+ },
+ {
+  "id": "b-041",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 4725,
+    "sales": 6115
+   },
+   "outputs": {
+    "roas": 1.29
+   }
+  }
+ },
+ {
+  "id": "b-017",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 1650,
+    "tip_percent": 20,
+    "people": 9
+   },
+   "outputs": {
+    "per_person": 220
+   }
+  }
+ },
+ {
+  "id": "b-064",
+  "task": "product-copy",
+  "automatable": false
+ },
+ {
+  "id": "b-003",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 200
+   },
+   "outputs": {
+    "vat": 30,
+    "total": 230
+   }
+  }
+ },
+ {
+  "id": "b-020",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 1737,
+    "tip_percent": 10,
+    "people": 8
+   },
+   "outputs": {
+    "per_person": 238.84
+   }
+  }
+ },
+ {
+  "id": "b-091",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-083",
+  "task": "caption",
+  "automatable": false
+ },
+ {
+  "id": "b-025",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-10-04",
+    "terms_days": 60
+   },
+   "outputs": {
+    "due_date": "2026-12-03"
+   }
+  }
+ },
+ {
+  "id": "b-113",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-031",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "S3cure!Pass99"
+   },
+   "outputs": {
+    "long_enough": true,
+    "has_digit": true,
+    "has_symbol": true
+   }
+  }
+ },
+ {
+  "id": "b-115",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-009",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 3679
+   },
+   "outputs": {
+    "vat": 551.85,
+    "total": 4230.85
+   }
+  }
+ },
+ {
+  "id": "b-078",
+  "task": "summarise",
+  "automatable": false
+ },
+ {
+  "id": "b-023",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-07-01",
+    "terms_days": 7
+   },
+   "outputs": {
+    "due_date": "2026-07-08"
+   }
+  }
+ },
+ {
+  "id": "b-070",
+  "task": "customer-reply",
+  "automatable": false
+ },
+ {
+  "id": "b-104",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-033",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "abc123"
+   },
+   "outputs": {
+    "long_enough": false,
+    "has_digit": true,
+    "has_symbol": false
+   }
+  }
+ },
+ {
+  "id": "b-038",
+  "task": "recipe-scale",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "grams": 1003
+   },
+   "outputs": {
+    "ounces": 35.38
+   }
+  }
+ },
+ {
+  "id": "b-055",
+  "task": "late-fee",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "amount": 8013,
+    "days_late": 8
+   },
+   "outputs": {
+    "fee": 160.26
+   }
+  }
+ },
+ {
+  "id": "b-011",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 6.9
+   },
+   "outputs": {
+    "charge": 0
+   }
+  }
+ },
+ {
+  "id": "b-116",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-050",
+  "task": "newsletter-link",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "url": "https://brightbrew.co/blog/cold-brew",
+    "issue": "issue-63"
+   },
+   "outputs": {
+    "link": "https://brightbrew.co/blog/cold-brew?utm_source=newsletter&utm_medium=email&utm_campaign=issue-63"
+   }
+  }
+ },
+ {
+  "id": "b-071",
+  "task": "name-ideas",
+  "automatable": false
+ },
+ {
+  "id": "b-051",
+  "task": "late-fee",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "amount": 16198,
+    "days_late": 127
+   },
+   "outputs": {
+    "fee": 1619.8
+   }
+  }
+ },
+ {
+  "id": "b-095",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-049",
+  "task": "newsletter-link",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "url": "https://brightbrew.co/shop",
+    "issue": "issue-87"
+   },
+   "outputs": {
+    "link": "https://brightbrew.co/shop?utm_source=newsletter&utm_medium=email&utm_campaign=issue-87"
+   }
+  }
+ },
+ {
+  "id": "b-056",
+  "task": "discount-margin",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "price": 504,
+    "cost": 292,
+    "discount_percent": 30
+   },
+   "outputs": {
+    "sale_price": 352.8,
+    "margin_percent": 17.23
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-102",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-046",
+  "task": "newsletter-link",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "url": "https://brightbrew.co/shop",
+    "issue": "issue-66"
+   },
+   "outputs": {
+    "link": "https://brightbrew.co/shop?utm_source=newsletter&utm_medium=email&utm_campaign=issue-66"
+   }
+  }
+ },
+ {
+  "id": "b-048",
+  "task": "newsletter-link",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "url": "https://brightbrew.co/shop",
+    "issue": "issue-54"
+   },
+   "outputs": {
+    "link": "https://brightbrew.co/shop?utm_source=newsletter&utm_medium=email&utm_campaign=issue-54"
+   }
+  }
+ },
+ {
+  "id": "b-037",
+  "task": "recipe-scale",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "grams": 1683
+   },
+   "outputs": {
+    "ounces": 59.37
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-086",
+  "task": "strategy",
+  "automatable": false
+ },
+ {
+  "id": "b-063",
+  "task": "product-copy",
+  "automatable": false
+ },
+ {
+  "id": "b-015",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 0.2
+   },
+   "outputs": {
+    "charge": 63.6
+   }
+  }
+ },
+ {
+  "id": "b-066",
+  "task": "customer-reply",
+  "automatable": false
+ },
+ {
+  "id": "b-087",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-080",
+  "task": "caption",
+  "automatable": false
+ },
+ {
+  "id": "b-008",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 5077
+   },
+   "outputs": {
+    "vat": 761.55,
+    "total": 5838.55
+   }
+  }
+ },
+ {
+  "id": "b-032",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "correct horse"
+   },
+   "outputs": {
+    "long_enough": true,
+    "has_digit": false,
+    "has_symbol": false
+   }
+  }
+ },
+ {
+  "id": "b-002",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 377
+   },
+   "outputs": {
+    "vat": 56.55,
+    "total": 433.55
+   }
+  }
+ },
+ {
+  "id": "b-016",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 4.1
+   },
+   "outputs": {
+    "charge": 133.8
+   }
+  }
+ },
+ {
+  "id": "b-042",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 3840,
+    "sales": 2830
+   },
+   "outputs": {
+    "roas": 0.74
+   }
+  }
+ },
+ {
+  "id": "b-059",
+  "task": "discount-margin",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "price": 448,
+    "cost": 235,
+    "discount_percent": 15
+   },
+   "outputs": {
+    "sale_price": 380.8,
+    "margin_percent": 38.29
+   }
+  }
+ },
+ {
+  "id": "b-088",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-007",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 7549
+   },
+   "outputs": {
+    "vat": 1132.35,
+    "total": 8681.35
+   }
+  }
+ },
+ {
+  "id": "b-073",
+  "task": "name-ideas",
+  "automatable": false
+ },
+ {
+  "id": "b-107",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-105",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-058",
+  "task": "discount-margin",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "price": 750,
+    "cost": 293,
+    "discount_percent": 15
+   },
+   "outputs": {
+    "sale_price": 637.5,
+    "margin_percent": 54.04
+   }
+  }
+ },
+ {
+  "id": "b-079",
+  "task": "caption",
+  "automatable": false
+ },
+ {
+  "id": "b-109",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-065",
+  "task": "product-copy",
+  "automatable": false
+ },
+ {
+  "id": "b-052",
+  "task": "late-fee",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "amount": 4293,
+    "days_late": 74
+   },
+   "outputs": {
+    "fee": 257.58
+   }
+  }
+ },
+ {
+  "id": "b-099",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-076",
+  "task": "summarise",
+  "automatable": false
+ },
+ {
+  "id": "b-045",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 378,
+    "sales": 19231
+   },
+   "outputs": {
+    "roas": 50.88
+   }
+  }
+ },
+ {
+  "id": "b-096",
+  "task": null,
+  "automatable": null
+ },
+ {
+  "id": "b-014",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 0.6
+   },
+   "outputs": {
+    "charge": 70.8
+   }
+  }
+ },
+ {
+  "id": "b-028",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-05-31",
+    "terms_days": 7
+   },
+   "outputs": {
+    "due_date": "2026-06-07"
+   }
+  }
+ },
+ {
+  "id": "b-035",
+  "task": "recipe-scale",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "grams": 131
+   },
+   "outputs": {
+    "ounces": 4.62
+   }
+  }
+ },
+ {
+  "id": "b-030",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "correct horse"
+   },
+   "outputs": {
+    "long_enough": true,
+    "has_digit": false,
+    "has_symbol": false
+   }
+  }
+ },
+ {
+  "id": "b-069",
+  "task": "customer-reply",
+  "automatable": false
+ },
+ {
+  "id": "b-039",
+  "task": "recipe-scale",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "grams": 631
+   },
+   "outputs": {
+    "ounces": 22.26
+   }
+  }
+ },
+ {
+  "id": "b-021",
+  "task": "bill-split",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "bill": 2774,
+    "tip_percent": 12,
+    "people": 9
+   },
+   "outputs": {
+    "per_person": 345.21
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-005",
+  "task": "vat-total",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "subtotal": 7541
+   },
+   "outputs": {
+    "vat": 1131.15,
+    "total": 8672.15
+   }
+  }
+ },
+ {
+  "id": "b-034",
+  "task": "password-policy",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "password": "password"
+   },
+   "outputs": {
+    "long_enough": false,
+    "has_digit": false,
+    "has_symbol": false
+   }
+  }
+ },
+ {
+  "id": "b-053",
+  "task": "late-fee",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "amount": 3936,
+    "days_late": 42
+   },
+   "outputs": {
+    "fee": 157.44
+   }
+  }
+ },
+ {
+  "id": "b-010",
+  "task": "courier-charge",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "weight_kg": 1.2
+   },
+   "outputs": {
+    "charge": 81.6
+   }
+  }
+ },
+ {
+  "id": "b-040",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 2141,
+    "sales": 11552
+   },
+   "outputs": {
+    "roas": 5.4
+   }
+  },
+  "answerWrong": true
+ },
+ {
+  "id": "b-044",
+  "task": "roas-reworded",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "spend": 3539,
+    "sales": 4701
+   },
+   "outputs": {
+    "roas": 1.33
+   }
+  }
+ },
+ {
+  "id": "b-026",
+  "task": "invoice-due-date",
+  "automatable": true,
+  "truth": {
+   "inputs": {
+    "invoice_date": "2026-07-25",
+    "terms_days": 14
+   },
+   "outputs": {
+    "due_date": "2026-08-08"
+   }
+  }
+ }
+]

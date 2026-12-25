@@ -39,7 +39,14 @@ function lex(src: string): Tok[] {
       i++;
       let s = "";
       while (i < src.length && src[i] !== c) {
-        if (src[i] === "\\" && i + 1 < src.length) { s += src[i + 1]; i += 2; continue; }
+        // Only \\ and an escaped quote are escapes. Any other backslash is kept, so a pattern such
+        // as "\\d+" reaches matches() as \d+ rather than silently becoming the letter d.
+        if (src[i] === "\\" && i + 1 < src.length) {
+          const n = src[i + 1];
+          s += n === "\\" || n === c ? n : `\\${n}`;
+          i += 2;
+          continue;
+        }
         s += src[i++];
       }
       if (src[i] !== c) throw new FormulaError("Text is missing its closing quote", start);

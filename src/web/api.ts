@@ -4,12 +4,14 @@ import type { Spec, SpecIssue } from "../engine/spec";
 import type { TestReport } from "../engine/testgen";
 
 export type Stage = "found" | "specified" | "approved" | "compiled" | "tested";
-export type OppView = Opportunity & { stage: Stage; approved: number; ruleCount: number; toolSlug: string | null };
+export type OppView = Opportunity & { stage: Stage; approved: number; ruleCount: number; toolSlug: string | null; askedAt: string[] };
 export interface ToolSummary { id: string; slug: string; name: string; summary: string; oppId: string; version: number; compiledAt: string; tests: { total: number; passed: number; failed: number; disagreements: number }; runs: number; apiRuns: number; lastRun: string | null }
-export interface Run { id: string; slug: string; version: number; via: "app" | "api"; at: string; ms: number; input: any; output: any }
+export interface Run { id: string; slug: string; version: number; via: "app" | "api" | "cli" | "mcp" | "rest"; at: string; ms: number; input: any; output: any }
 export interface AppState {
   claude: { state: "ready" | "no-key" | "rejected" | "unreachable"; detail: string };
   model: string;
+  workspaceId: string;
+  isDemo: boolean;
   workspace: { name: string; source: string; importedAt: string; engine: "claude" | "offline"; months: number } | null;
   conversationCount: number;
   opportunities: OppView[];
@@ -30,7 +32,9 @@ export class ApiError extends Error {
 async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, { method, headers: body !== undefined ? { "content-type": "application/json" } : undefined, body: body !== undefined ? JSON.stringify(body) : undefined });
+    // Writes are always JSON: the server refuses other content types so other sites can't post here.
+    const write = method !== "GET";
+    res = await fetch(url, { method, headers: write ? { "content-type": "application/json" } : undefined, body: write ? JSON.stringify(body ?? {}) : undefined });
   } catch {
     throw new ApiError("Rote's server isn't responding. Is it running?", 0, null);
   }
@@ -51,8 +55,16 @@ export const api = {
   compile: (oppId: string) => req<{ slug: string; version: number; report: { total: number; passed: number; failed: number } }>("POST", `/api/opportunities/${oppId}/compile`),
   tool: (slug: string) => req<ToolDetail>("GET", `/api/tools/${slug}`),
   run: (slug: string, input: unknown) => req<Run>("POST", `/api/tools/${slug}/run`, { input }),
+  preview: (slug: string, input: unknown) => req<Run>("POST", `/api/tools/${slug}/run`, { input, preview: true }),
   reset: () => req<{ ok: true }>("POST", "/api/reset"),
+  workspaces: () => req<{ active: string; list: { id: string; name: string | null; tools: number }[] }>("GET", "/api/workspaces"),
+  setWorkspace: (id: string) => req<{ active: string }>("POST", "/api/workspaces/active", { id }),
+  library: () => req<LibraryView>("GET", "/api/library"),
+  libraryAdd: (slug: string, name?: string) => req<LibraryView>("POST", "/api/library", { slug, name }),
+  libraryRemove: (name: string) => req<LibraryView>("POST", "/api/library/remove", { name }),
+  rotateToken: () => req<LibraryView>("POST", "/api/library/token"),
 };
+export interface LibraryView { tools: { name: string; workspace: string; slug: string; title: string; version: number; addedAt: string }[]; mcpUrl: string; restUrl: string; token: string }
 
 export async function waitJob(id: string, onUpdate: (j: Job) => void): Promise<Job> {
   for (;;) {
@@ -63,7 +75,10 @@ export async function waitJob(id: string, onUpdate: (j: Job) => void): Promise<J
   }
 }
 
-export const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "—");
+const dateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const dateTimeFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const fmtDate = (iso: string | null) => (iso ? dateFmt.format(new Date(iso)) : "—");
+export const fmtDateTime = (iso: string | null) => (iso ? dateTimeFmt.format(new Date(iso)) : "—");
 export function ago(iso: string | null, now = Date.now()) {
   if (!iso) return "—";
   const d = Math.round((now - Date.parse(iso)) / 86400000);

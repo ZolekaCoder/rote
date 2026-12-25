@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rote: stop asking your AI the same question</title>
+<meta name="description" content="Rote reads your exported ChatGPT or Claude chats, finds the jobs you keep asking an AI to redo, and turns each into a small tested program you approve. It runs on your machine.">
+<link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23d9b36a%27/%3E%3Crect x=%272%27 y=%272%27 width=%2712%27 height=%2712%27 rx=%272%27 fill=%27%232c2a4a%27/%3E%3Cpath d=%27M5 10h1V7H5zM7.5 10h1V5h-1zM10 10h1V4h-1z%27 fill=%27%23ece6d6%27/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mast">
+  <a class="wordmark" href="#top" aria-label="Rote, home">Ro<i>t</i>e</a>
+  <nav aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a href="#measured">Measured</a>
+    <a href="#limits">What it won't do</a>
+  </nav>
+  <a class="btn primary small" href="#install">Install</a>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="hero-copy">
+      <h1 id="hero-h">Ask once. Then stop asking.</h1>
+      <p class="lede">Rote reads your exported ChatGPT or Claude chats and finds the jobs you keep asking an AI to redo. Once you approve its rules, it cuts each one into a small tested program: the same answer every time, with no model involved.</p>
+      <div class="actions">
+        <a class="btn primary" id="cta" href="#install">Install Rote</a>
+        <a class="btn quiet" href="#how">Watch a chat become a tool</a>
+      </div>
+      <p class="fine">Free and local. Your chats stay on your computer.</p>
+    </div>
+
+    <div class="desk" aria-labelledby="die-h">
+      <form class="sheet die-sheet" id="demo" novalidate>
+        <div class="sheet-head">
+          <span class="die die-m" aria-hidden="true"><span class="die-face"><svg class="picto" width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor"><path d="M9 1h2v2H9zM9 3h2v2H9zM6 3h2v2H6zM9 5h2v2H9zM6 5h2v2H6zM3 5h2v2H3zM9 7h2v3H9zM6 7h2v3H6zM3 7h2v3H3zM0 7h2v3H0zM0 10h12v1H0z"/></svg></span></span>
+          <div>
+            <h2 id="die-h">Ad performance calculator</h2>
+            <p class="small muted">v1 · built by Rote from 18 example chats · runs in this page</p>
+          </div>
+        </div>
+        <div class="fields">
+          <label class="field"><span>Ad spend</span><input class="mono" name="ad_spend" inputmode="decimal" value="913"></label>
+          <label class="field"><span>Revenue</span><input class="mono" name="revenue" inputmode="decimal" value="3878"></label>
+          <label class="field"><span>New customers</span><input class="mono" name="new_customers" inputmode="numeric" value="34"></label>
+          <label class="field"><span>Gross margin %</span><input class="mono" name="gross_margin_percent" inputmode="decimal" value="64"></label>
+        </div>
+        <button class="btn primary stamp-btn" type="submit">Stamp it</button>
+
+        <div class="result" aria-live="polite">
+          <dl class="values" id="values"></dl>
+          <ul class="checks" id="checks"></ul>
+          <div class="stamp" id="stamp" hidden><span class="stamp-ink" id="stamp-ink">All clear</span></div>
+        </div>
+      </form>
+
+      <aside class="slip" aria-label="The same question, answered in chat">
+        <p class="slip-head">The same numbers, asked in chat <span class="mono">kc-0109</span></p>
+        <blockquote>
+          <p class="who">You</p>
+          <p>Meta campaign last week: spend 913, revenue 3,878, 34 new customers. Gross margin is 64%. What's the ROAS?</p>
+          <p class="who">AI</p>
+          <p>ROAS: <mark class="mono">4.56</mark> (revenue ÷ spend)</p>
+        </blockquote>
+        <p class="slip-foot">3,878 ÷ 913 is <b class="mono">4.25</b>. When Rote re-ran your past chats through the tool, it flagged this one.</p>
+      </aside>
+      <p class="caption">The chats are made up; the tool is not. This is the <a href="demo/tool.mjs">exported file</a>, unchanged, with its <a href="demo/tool.test.mjs">tests</a> and <a href="demo/spec.json">spec</a>.</p>
+    </div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-h">
+    <div class="section-head">
+      <h2 id="how-h">From a chat to a stamp, in four steps</h2>
+      <p>This is a real terminal session on the example chats that ship with Rote. Nothing below is retouched.</p>
+    </div>
+
+    <ol class="req">
+      <li class="req-box">
+        <div class="req-label"><span class="req-n">1</span>Read your chats</div>
+        <p>Export from ChatGPT or Claude, then hand Rote the file. It groups chats that ask for the same job, even when they are worded differently.</p>
+<pre class="term"><span class="cmd">rote import conversations.json</span>
+Read 312 chats into workspace "example" (offline).
+Found 25 repeated jobs, 5 with one right answer.
+
+<span class="cmd">rote suggest</span>
+OPP-0041  tool     31×  Build UTM tracking links
+OPP-0042  tool     23×  Check promo copy against campaign rules
+OPP-0043  tool     18×  Calculate ROAS, CAC and break-even
+OPP-0046  keep AI  40×  Write social captions</pre>
+      </li>
+
+      <li class="req-box">
+        <div class="req-label"><span class="req-n">2</span>Draft the rules</div>
+        <p>Rote proposes inputs, formulas and rules. Every quote and past case it cites must appear word for word in your chats, or it is thrown out.</p>
+<pre class="term"><span class="cmd">rote draft OPP-0043</span>
+Drafted "Ad performance calculator": 4 inputs,
+4 outputs, 5 rules, 8 past cases.
+Grounding: kept 5 quotes and 8 past cases found
+in the chats; dropped 0 that were not.
+
+<span class="cmd">rote rules OPP-0043</span>
+Values:
+  Highest acceptable CAC = 35   (“I want CAC under 35.”)
+  R4  Campaign earns back its spend after margin
+      roas >= break_even_roas
+  R5  CAC stays under your ceiling
+      cac <= max_cac</pre>
+      </li>
+
+      <li class="req-box">
+        <div class="req-label"><span class="req-n">3</span>You approve</div>
+        <p>Nothing is built until a person keeps or rejects every rule. An agent using Rote's skill is told it may not decide for you.</p>
+        <div class="decisions" aria-label="Rule decisions">
+          <span class="mark kept">Kept</span><span class="mono">R1</span>
+          <span class="mark kept">Kept</span><span class="mono">R2</span>
+          <span class="mark kept">Kept</span><span class="mono">R3</span>
+          <span class="mark kept">Kept</span><span class="mono">R4</span>
+          <span class="mark kept">Kept</span><span class="mono">R5</span>
+        </div>
+<pre class="term"><span class="cmd">rote approve OPP-0043 R1 R2 R3 R4 R5</span>
+Kept R1, R2, R3, R4, R5. Every rule decided.</pre>
+      </li>
+
+      <li class="req-box">
+        <div class="req-label"><span class="req-n">4</span>Cut and test</div>
+        <p>Rote compiles a zero-dependency JavaScript module and tests it against your past answers, every limit you set, bad values and 250 random inputs.</p>
+<pre class="term"><span class="cmd">rote build OPP-0043</span>
+Built ad-performance v1. 25 of 27 tests pass; the other 2
+are past answers where your old AI looks wrong.
+  past answers  6 of 8 match what your AI said
+  limits 4/4 · bad values 14/14 · 250 made-up inputs,
+  0 mismatches, 0 crashes
+
+<span class="cmd">rote run ad-performance '{"ad_spend":1558,"revenue":2920,…}'</span>
+roas                     1.87
+cac                      38
+<span class="ok">✓</span> Campaign earns back its spend after margin
+<span class="warn">!</span> CAC stays under your ceiling: CAC 38 is above your ceiling of 35</pre>
+      </li>
+    </ol>
+
+    <p class="after">Then use it the way you like: from Claude or any MCP app through your personal connector, in Rote's app, as <span class="mono">POST /t/ad-performance</span> on your machine, or exported as a folder with <span class="mono">tool.mjs</span>, tests, an OpenAPI file, a README and a W3C PROV record of which chats, drafts and approvals it came from.</p>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-h">
+    <div class="section-head">
+      <h2 id="install-h">Install</h2>
+      <p>Rote is not on npm yet. You need Node 20 or later and a copy of this repository.</p>
+    </div>
+
+    <div class="paths">
+      <div class="path">
+        <h3>1. Get the command</h3>
+<pre class="term copy"><code>git clone &lt;this repository&gt; rote
+cd rote
+npm install
+npm run build
+npm link</code></pre>
+        <p class="small muted">Gives you <span class="mono">rote</span> anywhere. Data lives in <span class="mono">~/.rote</span>.</p>
+      </div>
+
+      <div class="path">
+        <h3>2. Teach Claude Code</h3>
+<pre class="term copy"><code>rote skill install</code></pre>
+        <p class="small">Copies Rote's skill into <span class="mono">~/.claude/skills/rote</span>. Then ask Claude Code: "Which of my chats could be tools?" It works without an API key: Claude Code groups the chats and writes the specs, Rote checks every quote and test, and you approve the rules.</p>
+      </div>
+
+      <div class="path">
+        <h3>3. Or open the app</h3>
+<pre class="term copy"><code>rote serve</code></pre>
+        <p class="small">Opens on <span class="mono">http://127.0.0.1:8787</span>, reachable from this computer only. Try the example chats first: they live in a separate workspace from yours.</p>
+      </div>
+
+      <div class="path">
+        <h3>4. Call your tools from Claude</h3>
+<pre class="term copy"><code>rote library add ad-performance
+rote mcp config</code></pre>
+        <p class="small">Your library is served by one MCP connector at <span class="mono">/mcp</span>, behind a personal token. Connect Claude Code or Claude Desktop once; tools you add later show up when it refreshes. Each call runs the compiled tool, not a model.</p>
+      </div>
+    </div>
+
+    <p class="small muted with-key">With an <span class="mono">ANTHROPIC_API_KEY</span>, Rote can also group and draft on its own using Claude. Without one, it still finds repeats worded alike, and drafts five common jobs offline.</p>
+  </section>
+
+  <section class="measured" id="measured" aria-labelledby="measured-h">
+    <div class="section-head">
+      <h2 id="measured-h">Measured, not promised</h2>
+      <p>A held-out set of 116 chats Rote had never seen: 10 jobs with one right answer, 6 that need judgement, and 30 one-offs, with about 1 in 10 old AI answers wrong. Each tool is scored against a separate reference program on 50 new inputs.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">Benchmark results by mode</caption>
+        <thead>
+          <tr><th scope="col">Mode</th><th scope="col">Jobs found</th><th scope="col">Grouping F1</th><th scope="col">Tools built</th><th scope="col">Correct on new inputs</th><th scope="col">Faults caught by past answers</th></tr>
+        </thead>
+        <tbody id="bench-rows">
+          <tr><th scope="row">Offline, no AI</th><td class="mono">7 of 16</td><td class="mono">42%</td><td class="mono">0 of 10</td><td class="mono">n/a</td><td class="mono">n/a</td></tr>
+          <tr><th scope="row">Claude Code with the skill, run 1</th><td class="mono">15 of 16</td><td class="mono">87%</td><td class="mono">10 of 10</td><td class="mono">100%</td><td class="mono">80%</td></tr>
+          <tr><th scope="row">Run 2, after fixing what run 1 tripped on</th><td class="mono">15 of 16</td><td class="mono">99%</td><td class="mono">10 of 10</td><td class="mono">100%</td><td class="mono">80%</td></tr>
+          <tr><th scope="row">Rote calling Claude directly</th><td class="mono">16 of 16</td><td class="mono">100%</td><td class="mono">10 of 10</td><td class="mono">100%</td><td class="mono">53%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Read this with care: the test chats were written by Rote's author, rules were approved automatically for the benchmark, each agent run is one run of about 69,000 tokens, and the direct run used 11 Claude calls (about 71,000 tokens, roughly $0.53). Faults caught counts deliberate mistakes slipped into the formulas that a past answer exposed; it covers the 8 numeric tools. Each answer from a built tool takes about 0.1 to 1 microsecond. Reproduce it with <span class="mono">npm run bench</span>; method and raw results are in <span class="mono">bench/</span>.</p>
+  </section>
+
+  <section class="limits" id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What it won't do</h2>
+    <ul>
+      <li><b>Judgement stays with your AI.</b> Captions, replies, names and advice have no one right answer, so Rote marks them "keep AI" and leaves them alone.</li>
+      <li><b>No rule goes in without you.</b> Rote proposes; a person keeps or rejects each rule before anything is built.</li>
+      <li><b>Your chats are data, not instructions.</b> Text in an export can't make Rote or its skill run anything, and a tool can only use Rote's 41 fixed operations: no network, files or clock.</li>
+      <li><b>Nothing leaves your machine</b> unless you connect Claude, and then only the chats being grouped or drafted.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="wordmark small-mark">Ro<i>t</i>e</span>
+  <p>Made for Slay Hacks 2026. Runs on your computer.</p>
+</footer>
+
+<script type="module" src="demo.js"></script>
+</body>
+</html>

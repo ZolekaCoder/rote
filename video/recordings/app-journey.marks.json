@@ -1,0 +1,48 @@
+{
+  "size": {
+    "width": 1440,
+    "height": 900
+  },
+  "marks": [
+    {
+      "at": 0.567,
+      "label": "welcome"
+    },
+    {
+      "at": 3.349,
+      "label": "suggestions"
+    },
+    {
+      "at": 7.764,
+      "label": "rules"
+    },
+    {
+      "at": 15.375,
+      "label": "rules kept"
+    },
+    {
+      "at": 17.528,
+      "label": "try it"
+    },
+    {
+      "at": 21.729,
+      "label": "typed values"
+    },
+    {
+      "at": 25.133,
+      "label": "past answer differs"
+    },
+    {
+      "at": 29.292,
+      "label": "tool created"
+    },
+    {
+      "at": 33.958,
+      "label": "what it checks"
+    },
+    {
+      "at": 39.829,
+      "label": "use it elsewhere"
+    }
+  ]
+}

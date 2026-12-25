@@ -61,3 +61,32 @@ describe("offline discovery → compile → test", () => {
     expect(spec.examples.length).toBeGreaterThan(3);
   });
 });
+
+describe("real-export quirks", () => {
+  it("ChatGPT: skips custom instructions, hidden system turns, tool output and image-only parts; follows the active branch", () => {
+    const node = (id: string, parent: string | null, children: string[], message: any) => ({ id, parent, children, message });
+    const msg = (role: string, parts: any[], extra: any = {}) => ({ author: { role }, create_time: 1767225600, content: { content_type: "text", parts }, metadata: {}, recipient: "all", ...extra });
+    const conv = {
+      id: "g1", title: "VAT", create_time: 1767225600, current_node: "a2",
+      mapping: {
+        root: node("root", null, ["sys"], null),
+        sys: node("sys", "root", ["ctx"], msg("system", [""], { metadata: { is_visually_hidden_from_conversation: true } })),
+        ctx: node("ctx", "sys", ["u1"], { ...msg("user", []), content: { content_type: "user_editable_context", user_profile: "I run a bakery", user_instructions: "Be brief" }, metadata: { is_visually_hidden_from_conversation: true } }),
+        u1: node("u1", "ctx", ["a1", "a1-old"], { ...msg("user", [{ content_type: "image_asset_pointer", asset_pointer: "file-service://x" }, "Add 15% VAT to 1200"]), content: { content_type: "multimodal_text", parts: [{ content_type: "image_asset_pointer", asset_pointer: "file-service://x" }, "Add 15% VAT to 1200"] } }),
+        "a1-old": node("a1-old", "u1", [], msg("assistant", ["an abandoned branch"])),
+        a1: node("a1", "u1", ["t1"], { ...msg("assistant", ["```python\n1200*1.15\n```"]), content: { content_type: "code", language: "python", text: "1200*1.15" }, recipient: "python" }),
+        t1: node("t1", "a1", ["a2"], msg("tool", ["1380.0"])),
+        a2: node("a2", "t1", [], msg("assistant", ["Total: 1380"])),
+      },
+    };
+    const [c] = parseImport(JSON.stringify([conv]));
+    expect(c.messages.map((m) => [m.role, m.text])).toEqual([["user", "Add 15% VAT to 1200"], ["assistant", "Total: 1380"]]);
+  });
+  it("Claude: reads text blocks and skips tool use", () => {
+    const [c] = parseImport(JSON.stringify([{ uuid: "c1", name: "x", created_at: "2026-01-01T00:00:00Z", chat_messages: [
+      { sender: "human", text: "", content: [{ type: "text", text: "Add VAT to 450" }] },
+      { sender: "assistant", text: "", content: [{ type: "tool_use", name: "calc", input: {} }, { type: "tool_result", content: [] }, { type: "text", text: "517.50" }] },
+    ] }]));
+    expect(c.messages.map((m) => m.text)).toEqual(["Add VAT to 450", "517.50"]);
+  });
+});

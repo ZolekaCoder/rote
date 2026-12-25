@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
@@ -18,7 +18,8 @@ export async function loadModule(source: string, file?: string): Promise<ToolMod
   if (hit) return hit;
   const path = file ?? join(tmpdir(), "rote-modules", `${hash}.mjs`);
   mkdirSync(join(path, ".."), { recursive: true });
-  writeFileSync(path, source);
+  // Only write when the content differs, so loading a tool never looks like a code change to file watchers.
+  if (!existsSync(path) || readFileSync(path, "utf8") !== source) writeFileSync(path, source);
   const mod = (await import(pathToFileURL(path).href + `?h=${hash}`)) as ToolModule;
   loaded.set(hash, mod);
   return mod;

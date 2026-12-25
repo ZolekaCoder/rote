@@ -35,6 +35,8 @@ export const OPS: OpDef[] = [
     name: "round", args: ["number", "number"], returns: "number", doc: "Round half away from zero to n decimals", example: "round(roas, 2)",
     src: `(x, n) => { const f = Math.pow(10, n); const r = Math.round((Math.abs(x) * f) + 1e-9) / f; return x < 0 ? -r : r; }`,
   },
+  { name: "round_up", args: ["number"], returns: "number", doc: "Round up to a whole number (e.g. each started 30-day period)", example: "round_up(days_late / 30)", src: `(x) => Math.ceil(x - 1e-9)` },
+  { name: "round_down", args: ["number"], returns: "number", doc: "Round down to a whole number (e.g. complete boxes)", example: "round_down(items / per_box)", src: `(x) => Math.floor(x + 1e-9)` },
   { name: "abs", args: ["number"], returns: "number", doc: "Absolute value", example: "abs(delta)", src: `(x) => Math.abs(x)` },
   { name: "min", args: ["number", "number"], rest: true, returns: "number", doc: "Smallest value", example: "min(a, b)", src: `(...xs) => Math.min(...xs)` },
   { name: "max", args: ["number", "number"], rest: true, returns: "number", doc: "Largest value", example: "max(a, b)", src: `(...xs) => Math.max(...xs)` },
@@ -74,7 +76,7 @@ export const OPS: OpDef[] = [
     src: `(s, ...ts) => ts.some((t) => new RegExp("(^|[^a-z0-9])" + t.toLowerCase().replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\\\$&") + "($|[^a-z0-9])").test(s.toLowerCase()))`,
   },
   { name: "starts_with", args: ["string", "string"], returns: "boolean", doc: "text starts with", example: "starts_with(code, \"KC\")", src: `(s, t) => s.startsWith(t)` },
-  { name: "matches", args: ["string", "string"], returns: "boolean", doc: "text fully matches a pattern (regular expression)", example: "matches(code, \"^[A-Z0-9]{4,12}$\")", src: `(s, p) => new RegExp(p).test(s)` },
+  { name: "matches", args: ["string", "string"], returns: "boolean", doc: "text fully matches a pattern (regular expression)", example: "matches(code, \"^[A-Z0-9]{4,12}$\")", src: `(s, p) => { if (s.length > 1000) ${E("INVALID_ARGUMENT", "'Text is too long to check against a pattern (over 1000 characters)'")} return new RegExp(p).test(s); }` },
   // urls
   {
     name: "url_host", args: ["string"], returns: "string", doc: "host of a URL, without www.", example: "url_host(landing_url)",

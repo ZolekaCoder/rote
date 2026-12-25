@@ -1,360 +1,488 @@
-import { useEffect, useMemo, useState } from "react";
-import type { Field, Output } from "../../engine/spec";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Spec } from "../../engine/spec";
 import type { Category, TestOutcome } from "../../engine/testgen";
-import { api, fmtDate, Run, ToolDetail } from "../api";
-import { useApp } from "../App";
-import { CopyLine, ErrorNotice, Strip } from "../components";
+import { api, fmtDateTime, LibraryView, Run, ToolDetail } from "../api";
+import { handoff, useApp } from "../App";
+import { CopyButton, CopyLine, ErrorNotice, InputsForm, ResultPanel, summaryText } from "../components";
 import { Icon } from "../icons";
+import { press } from "../sound";
+import { Die, Impressions, PictoKind, pictoFor } from "../stamp";
+import { distinctExamples, initialValues, inputSummary, keyOf, paramsOfRule, plural, RULE_KIND_TEXT, ruleKind, toInput, Values, verdictOf } from "../lib";
 
-const TABS = ["run", "tests", "api", "code", "versions"] as const;
-type Tab = (typeof TABS)[number];
+const TABS = [
+  { key: "use", label: "Use" },
+  { key: "checks", label: "What it checks" },
+  { key: "share", label: "Use it elsewhere" },
+  { key: "history", label: "History" },
+] as const;
+type Tab = (typeof TABS)[number]["key"];
 
-export function ToolsPage({ selected, tab }: { selected?: string; tab?: string }) {
-  const { state, go } = useApp();
-  const tools = state!.tools;
-  const current = tools.find((t) => t.slug === selected) ?? tools[0];
-  if (!tools.length) {
-    const ready = state!.opportunities.find((o) => o.automatable && o.stage !== "found");
-    return (
-      <>
-        <header className="page-head"><div><h1>No tools yet</h1><p>A tool appears here once you approve a spec's rules and compile it.</p></div></header>
-        <div className="empty" style={{ marginTop: 20 }}>
-          <p>Start from an opportunity: Rote drafts the spec from your chats, you approve each business rule, then it compiles and tests the code.</p>
-          <button className="btn primary" onClick={() => go(ready ? `#/opportunities/${ready.id}` : "#/opportunities")}>Go to opportunities</button>
-        </div>
-      </>
-    );
-  }
+export function ToolsPage({ slug, tab }: { slug?: string; tab?: string }) {
+  const { state } = useApp();
+  const tool = slug ? state!.tools.find((t) => t.slug === slug) : undefined;
+  if (slug && tool) return <ToolView key={slug} slug={slug} tab={(TABS.map((t) => t.key) as string[]).includes(tab ?? "") ? (tab as Tab) : "use"} />;
+  return <Gallery missing={slug && !tool ? slug : undefined} />;
+}
+
+/** Home once tools exist: what you own and can use right now (Shortcuts' "My Shortcuts"). */
+function Gallery({ missing }: { missing?: string }) {
+  const { state } = useApp();
+  const s = state!;
+  const remaining = s.opportunities.filter((o) => o.automatable === true && !o.toolSlug);
   return (
-    <>
+    <div className="page">
       <header className="page-head">
-        <div>
-          <h1><span className="n">{tools.length}</span> tool{tools.length === 1 ? "" : "s"} compiled</h1>
-          <p>Deterministic APIs built from your approved rules. They run here, over HTTP, or exported, with no AI and no API key.</p>
-        </div>
+        <h1>Your tools</h1>
+        <p>Fill in the values and get the answer straight away. Same answer every time, no AI.</p>
       </header>
-      <div className="workspace tools">
-        <div className="ledger" role="navigation" aria-label="Tools">
-          <div className="ledger-head" style={{ gridTemplateColumns: "70px 1fr 60px" }}><span>No.</span><span>Tool · tests · runs</span><span style={{ textAlign: "right" }}>Ver.</span></div>
-          {tools.map((t) => (
-            <a key={t.slug} href={`#/tools/${t.slug}`} className="row compiled" style={{ gridTemplateColumns: "70px 1fr 60px" }} aria-current={t.slug === current.slug ? "true" : undefined}>
-              <span className="serial">{t.id}</span>
-              <span>
-                <span className="t">{t.name}</span>
-                <span className="meta">
-                  {t.tests.failed ? <span className="tag rule">{t.tests.failed} failing</span> : <span><b>{t.tests.passed}/{t.tests.total}</b> tests{t.tests.disagreements ? ` · ${t.tests.disagreements} differ from past AI` : ""}</span>}
-                  <span><b>{t.runs}</b> run{t.runs === 1 ? "" : "s"}{t.apiRuns ? ` (${t.apiRuns} API)` : ""}</span>
-                </span>
-              </span>
-              <span className="end">v{t.version}</span>
-            </a>
-          ))}
+      {missing ? <div className="notice warn"><Icon name="alert" /><span>There’s no tool called “{missing}” any more.</span></div> : null}
+      {remaining.length ? (
+        <div className="notice plain">
+          <div className="notice-body">
+            <span><b>{remaining.length === 1 ? "1 more job" : `${remaining.length} more jobs`} from your chats could become tools,</b> starting with “{remaining.sort((a, b) => b.count - a.count)[0].name}”.</span>
+            <a className="btn small" href="#/suggestions">See suggestions</a>
+          </div>
         </div>
-        <ToolDetailView key={current.slug} slug={current.slug} tab={(TABS as readonly string[]).includes(tab ?? "") ? (tab as Tab) : "run"} />
-      </div>
-    </>
+      ) : null}
+      {s.tools.length ? (
+        <ul className="tool-list">
+          {s.tools.map((t) => (
+            <li key={t.slug}>
+              <a href={`#/tools/${t.slug}`} className="tool-row">
+                <Die kind={pictoFor(t.name, t.slug)} size="m" />
+                <span className="tr-main">
+                  <span className="tr-name">{t.name}</span>
+                  <span className="tr-sum">{t.summary}</span>
+                </span>
+                <span className="tr-meta">
+                  {t.tests.failed ? <span className="bad">{plural(t.tests.failed, "test")} failing</span> : <span>Tested</span>}
+                  <span>{t.runs ? `Used ${plural(t.runs, "time")}` : "Not used yet"}</span>
+                </span>
+                <span className="tr-go">Use <Icon name="chev" size={14} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="empty">
+          <p><b>No tools yet.</b> Pick a job from your suggestions, check its rules, and it becomes a tool here.</p>
+          <a className="btn primary" href="#/suggestions">See suggestions</a>
+        </div>
+      )}
+      {s.tools.length ? <p className="muted"><a href="#/activity">See everything your tools have done</a></p> : null}
+    </div>
   );
 }
 
-function ToolDetailView({ slug, tab }: { slug: string; tab: Tab }) {
-  const { refresh, go } = useApp();
+function ToolView({ slug, tab }: { slug: string; tab: Tab }) {
+  const { refresh, state } = useApp();
   const [tool, setTool] = useState<ToolDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [created] = useState(() => (handoff.created?.slug === slug ? handoff.created : undefined));
+  useEffect(() => () => { if (handoff.created?.slug === slug) handoff.created = undefined; }, [slug]);
   const load = () => api.tool(slug).then(setTool, (e) => setError(e.message));
   useEffect(() => { load(); }, [slug]);
-  if (error) return <ErrorNotice onRetry={load}>{error}</ErrorNotice>;
-  if (!tool) return <section className="sheet"><div className="skeleton" style={{ height: 28, width: "50%" }} /><div className="skeleton" style={{ height: 300 }} /></section>;
+  if (error) return <div className="page"><ErrorNotice onRetry={load}>{error}</ErrorNotice></div>;
+  if (!tool) return <div className="page loading-skel" aria-hidden="true"><div className="skeleton" style={{ height: 28, width: "40%" }} /><div className="skeleton" style={{ height: 240 }} /></div>;
   const r = tool.report;
+  const asked = state?.opportunities.find((o) => o.id === tool.oppId)?.askedAt;
   return (
-    <section className="sheet" aria-label={tool.name}>
-      <div className="sheet-head">
+    <div className="page">
+      <a className="back" href="#/tools"><Icon name="back" size={16} /> Your tools</a>
+      <header className="tool-head">
+        <FreshDie kind={pictoFor(tool.name, tool.slug)} fresh={!!created} />
         <div>
-          <h2>{tool.name}</h2>
-          <p className="who">{tool.summary}</p>
+          <h1>{tool.name}</h1>
+          <p>{tool.summary}</p>
+          {asked?.length ? (
+            <div className="tool-asked">
+              <Impressions kind={pictoFor(tool.name, tool.slug)} dates={asked} />
+              <span>Asked {plural(asked.length, "time")} in your chats before it was a tool</span>
+            </div>
+          ) : null}
         </div>
-        <div style={{ textAlign: "right" }}>
-          <span className="serial">No. {tool.id} · v{tool.version}</span>
-          <p className="mono muted" style={{ fontSize: 11.5, marginTop: 2 }}>#{tool.sourceHash} · {fmtDate(tool.compiledAt)}</p>
-        </div>
-      </div>
-      <Strip stage={r.failed ? "compiled" : "tested"} approved={tool.spec.rules.filter((x) => x.status !== "proposed").length} total={tool.spec.rules.length} tests={{ passed: r.total - r.failed, total: r.total, failed: r.failed }} />
-      <div className="tabs" role="tablist">
+      </header>
+      {created ? <CreatedBanner tool={tool} updated={created.updated} /> : (
+        <p className="trust">
+          <Icon name="check" size={14} />
+          {r.failed ? <span className="bad">{plural(r.failed, "test")} failing: check “What it checks” before relying on it.</span> : <span>Tested on {plural(r.byCategory.history.total, "past answer")} from your chats and {r.fuzz.runs} made-up cases. No AI involved.</span>}
+        </p>
+      )}
+      <nav className="tabs" aria-label={`${tool.name} sections`}>
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => go(`#/tools/${slug}/${t}`)}>
-            {t === "run" ? "Run" : t === "tests" ? "Tests" : t === "api" ? "API & export" : t === "code" ? "Generated code" : "Versions"}
-            {t === "tests" ? <span className="count">{r.total - r.failed}/{r.total}</span> : t === "run" ? <span className="count">{tool.recentRuns.length || ""}</span> : null}
-          </button>
+          <a key={t.key} href={`#/tools/${slug}${t.key === "use" ? "" : `/${t.key}`}`} aria-current={tab === t.key ? "page" : undefined}>{t.label}</a>
         ))}
+      </nav>
+      {tab === "use" ? <UseTab tool={tool} onSaved={() => { load(); refresh(); }} /> : tab === "checks" ? <ChecksTab tool={tool} /> : tab === "share" ? <ShareTab tool={tool} /> : <HistoryTab tool={tool} />}
+    </div>
+  );
+}
+
+/** The tool's stamp. When it was just made, it is pressed onto the page once, with the one big thud Rote makes. */
+function FreshDie({ kind, fresh }: { kind: PictoKind; fresh: boolean }) {
+  useEffect(() => { if (fresh) press("big"); }, [fresh]);
+  return <span className={`tool-die ${fresh ? "fresh" : ""}`}><Die kind={kind} size="l" /></span>;
+}
+
+/** The moment a tool is made: say what it can do and how well, in the person's terms (Amershi G1, G2). */
+function CreatedBanner({ tool, updated }: { tool: ToolDetail; updated: boolean }) {
+  const r = tool.report;
+  const h = r.byCategory.history;
+  const matched = r.outcomes.filter((o) => o.category === "history" && o.status === "pass").length;
+  const fuzzOk = r.fuzz.mismatches + r.fuzz.crashes + r.fuzz.nondeterministic === 0;
+  return (
+    <div className={`notice ${r.failed ? "error" : "success"}`} role="status">
+      <Icon name={r.failed ? "alert" : "check"} />
+      <div>
+        <b>{updated ? `${tool.name} is updated.` : `${tool.name} is ready to use.`}</b>{" "}
+        Rote tested it on your chats first: it gives the same answer as before in {matched} of {plural(h.total, "past case")}
+        {r.disagreements ? <>, and differs in {r.disagreements}, where your AI’s old answer looks wrong (<a href={`#/tools/${tool.slug}/checks`}>see which</a>)</> : null}.
+        {" "}{r.byCategory.boundary.passed === r.byCategory.boundary.total && r.byCategory.invalid.passed === r.byCategory.invalid.total ? "It also handled every limit and bad value correctly" : "Some limits or bad values were not handled as expected"}{fuzzOk ? `, and stayed consistent across ${r.fuzz.runs} made-up cases` : `, and went wrong on some made-up cases`}.
+        {r.failed ? <> {plural(r.failed, "test")} failed, so check “What it checks” before relying on it.</> : null}
       </div>
-      {tab === "run" ? <RunTab tool={tool} onRan={() => { load(); refresh(); }} /> : tab === "tests" ? <TestsTab tool={tool} /> : tab === "api" ? <ApiTab tool={tool} /> : tab === "code" ? <CodeTab tool={tool} /> : <VersionsTab tool={tool} />}
+    </div>
+  );
+}
+
+function dedupExamples(spec: Spec) {
+  return distinctExamples(spec.examples);
+}
+
+/**
+ * Use: the result is computed by the real tool for exactly the values on screen, as you type.
+ * It is never seeded from an older run, so it cannot describe different inputs.
+ */
+function UseTab({ tool, onSaved }: { tool: ToolDetail; onSaved: () => void }) {
+  const { toast } = useApp();
+  const spec = tool.spec;
+  const examples = useMemo(() => dedupExamples(spec), [spec]);
+  const [values, setValues] = useState<Values>(() => {
+    const h = handoff.inputs?.slug === tool.slug ? handoff.inputs.input : undefined;
+    handoff.inputs = undefined;
+    return initialValues(spec.inputs, h ?? examples[0]?.input);
+  });
+  const [result, setResult] = useState<{ key: string; run: Run } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const key = keyOf(values);
+  const input = useMemo(() => toInput(spec.inputs, values), [values, spec]);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const my = ++seq.current;
+    const t = setTimeout(() => {
+      api.preview(tool.slug, input).then(
+        (run) => { if (my === seq.current) { setResult({ key, run }); setError(null); } },
+        (e) => { if (my === seq.current) setError(e.message); },
+      );
+    }, 180);
+    return () => clearTimeout(t);
+  }, [key]);
+
+  const out = result?.run.output;
+  const updating = !result || result.key !== key;
+  const matching = examples.find((e) => keyOf(initialValues(spec.inputs, e.input)) === key);
+  const v = out ? verdictOf(out, spec.inputs, values) : null;
+  const canSave = !updating && out && v && v.kind !== "incomplete" && v.kind !== "invalid";
+
+  async function save() {
+    setSaving(true);
+    try {
+      await api.run(tool.slug, input);
+      toast("Saved to this tool’s history");
+      onSaved();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="use-grid">
+      <div className="use-form">
+        {examples.length ? (
+          <div className="cases" role="group" aria-label="Past cases from your chats">
+            <span className="cases-label">Fill in a case from your chats:</span>
+            {examples.slice(0, 6).map((e, i) => (
+              <button key={i} className="chip" aria-pressed={e === matching} onClick={() => setValues(initialValues(spec.inputs, e.input))}>{e.note}</button>
+            ))}
+            <button className="chip quiet" onClick={() => setValues(Object.fromEntries(spec.inputs.map((f) => [f.name, ""])))}>Clear all</button>
+          </div>
+        ) : null}
+        <InputsForm fields={spec.inputs} values={values} onChange={setValues} errors={out && !updating ? fieldErrorsFor(out, values) : new Map()} idPrefix="use" />
+      </div>
+      <div>
+        {error ? <ErrorNotice>{error}</ErrorNotice> : null}
+        {out ? (
+          <ResultPanel
+            spec={spec}
+            out={out}
+            input={updating ? input : (result!.run.input as Record<string, unknown>)}
+            values={values}
+            updating={updating}
+            actions={
+              <>
+                <button className="btn primary" disabled={!canSave || saving} onClick={save}>{saving ? "Saving…" : "Save to history"}</button>
+                {canSave ? <CopyButton text={summaryText(spec, input, out)} label="Copy summary" /> : null}
+              </>
+            }
+          />
+        ) : (
+          <div className="result updating"><div className="result-sheet"><p className="muted">Working it out…</p></div></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function fieldErrorsFor(out: any, values: Values) {
+  const m = new Map<string, string>();
+  if (!out.ok && out.error.fields) for (const f of out.error.fields) if ((values[f.field] ?? "") !== "") m.set(f.field, f.message);
+  return m;
+}
+
+function parsePairs(s: string) {
+  const m = new Map<string, string>();
+  for (const part of s.split(/, (?=[a-z_]+ = |R\d+ )/)) {
+    const a = part.match(/^([a-z_]+) = (.*)$/) ?? part.match(/^(R\d+) (passes|fails)$/);
+    if (a) m.set(a[1], a[2]);
+  }
+  return m;
+}
+
+/** Only what differs between the past AI answer and the tool, in the person's labels. */
+function differences(spec: Spec, expected: string, actual: string) {
+  const e = parsePairs(expected), a = parsePairs(actual);
+  return [...e.entries()]
+    .filter(([k, v]) => a.get(k) !== v)
+    .map(([k, v]) => {
+      const o = spec.outputs.find((x) => x.name === k);
+      const r = spec.rules.find((x) => x.id === k);
+      const label = o?.label ?? r?.description ?? k;
+      const fmt = (x?: string) => (x === "passes" ? "OK" : x === "fails" ? "a problem" : x ?? "—");
+      return { label, ai: fmt(v), rote: fmt(a.get(k)) };
+    });
+}
+
+/** "roas = 3.48, R5 fails" → "ROAS 3.48 · CAC ceiling: problem", in the person's labels. */
+function humanize(spec: Spec, s: string) {
+  if (!s) return "—";
+  return s
+    .split(/, (?=[a-z_]+ = |R\d+ )/)
+    .map((part) => {
+      const m = part.match(/^([a-z_]+) = (.*)$/);
+      if (m) {
+        const o = spec.outputs.find((x) => x.name === m[1]);
+        return `${o?.label ?? m[1]}: ${m[2]}`;
+      }
+      const r = part.match(/^(R\d+) (passes|fails)$/);
+      if (r) {
+        const rule = spec.rules.find((x) => x.id === r[1]);
+        return `${rule?.description ?? r[1]}: ${r[2] === "passes" ? "OK" : "problem"}`;
+      }
+      return part.replace(/[A-Z_]{6,}/g, (c) => c.toLowerCase().replace(/_/g, " "));
+    })
+    .join("\n");
+}
+
+const CAT: Record<Category, string> = { history: "From your chats", boundary: "At your limits", invalid: "Bad values", unseen: "Made-up cases" };
+
+function ChecksTab({ tool }: { tool: ToolDetail }) {
+  const { openConversation } = useApp();
+  const spec = tool.spec;
+  const r = tool.report;
+  const kept = spec.rules.filter((x) => x.status !== "rejected");
+  const dropped = spec.rules.filter((x) => x.status === "rejected");
+  const differing = r.outcomes.filter((o) => o.status === "disagree");
+  const failing = r.outcomes.filter((o) => o.status === "fail");
+  const fuzzOk = r.fuzz.mismatches + r.fuzz.crashes + r.fuzz.nondeterministic === 0;
+  const [showAll, setShowAll] = useState(false);
+  return (
+    <div className="tab-body">
+      <section className="section">
+        <div className="section-head">
+          <h2>What it checks</h2>
+          <a className="btn small" href={`#/suggestions/${tool.oppId}`}><Icon name="edit" size={14} /> Change rules or numbers</a>
+        </div>
+        <ul className="rule-list">
+          {kept.map((x) => {
+            const ps = paramsOfRule(x, spec.params);
+            return (
+              <li key={x.id}>
+                <span className={`kind ${ruleKind(x)}`}>{RULE_KIND_TEXT[ruleKind(x)]}</span>
+                <span className="rl-desc">{x.description}</span>
+                {ps.length ? <span className="rl-uses">{ps.map((p) => `${p.label}: ${p.value}`).join(" · ")}</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+        {dropped.length ? <p className="muted small">You chose not to check: {dropped.map((x) => x.description).join("; ")}.</p> : null}
+      </section>
+
+      <section className="section">
+        <h2>How we know it’s right</h2>
+        <ul className="proof">
+          <li className={failing.some((o) => o.category === "history") ? "bad" : ""}>
+            <b>Your past answers.</b> Rote re-ran {plural(r.byCategory.history.total, "case")} from your chats. {r.disagreements ? `${r.outcomes.filter((o) => o.category === "history" && o.status === "pass").length} match what your AI said; ${r.disagreements} differ (see below).` : "Every one matches what your AI said."}
+          </li>
+          <li className={r.byCategory.boundary.passed < r.byCategory.boundary.total ? "bad" : ""}>
+            <b>Your limits.</b> {r.byCategory.boundary.passed} of {r.byCategory.boundary.total} cases right at, just under and just over each limit you set.
+          </li>
+          <li className={r.byCategory.invalid.passed < r.byCategory.invalid.total ? "bad" : ""}>
+            <b>Bad values.</b> {r.byCategory.invalid.passed} of {r.byCategory.invalid.total} cases with missing or wrong values got a clear message instead of a wrong answer.
+          </li>
+          <li className={fuzzOk ? "" : "bad"}>
+            <b>Made-up cases.</b> {fuzzOk ? `${r.fuzz.runs} random cases it had never seen: the same answer every time, and never a crash.` : `${r.fuzz.mismatches + r.fuzz.crashes + r.fuzz.nondeterministic} of ${r.fuzz.runs} random cases went wrong.`}
+          </li>
+        </ul>
+
+        {differing.length ? (
+          <div className="past differs">
+            <p><b>Where Rote and your AI disagree.</b> Rote worked these out from the rules you approved. Read each chat to see which answer is right; past AI answers can contain mistakes.</p>
+            <ul className="disagree-list">
+              {differing.map((o) => (
+                <li key={o.id}>
+                  <span className="dl-case">{o.source?.note ?? o.name}</span>
+                  {differences(spec, o.expected, o.actual).map((d) => <span key={d.label}>{d.label}: your AI said <b>{d.ai}</b>, Rote gives <b>{d.rote}</b></span>)}
+                  {o.source ? <button className="link small" onClick={() => openConversation(o.source!.conversationId)}>Read the chat</button> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {failing.length ? <ErrorNotice>{plural(failing.length, "test")} failed. The tool still runs, but look at the failing cases below before relying on it.</ErrorNotice> : null}
+
+        <details className="disclose" open={showAll} onToggle={(e) => setShowAll((e.target as HTMLDetailsElement).open)}>
+          <summary>See all {r.total} test cases</summary>
+          {showAll ? (
+            <div className="disclose-body">
+              <div className="table-scroll">
+                <table className="ruled">
+                  <thead><tr><th>Kind</th><th>Case</th><th>Expected</th><th>Tool gave</th><th>Result</th></tr></thead>
+                  <tbody>
+                    {r.outcomes.map((o: TestOutcome) => (
+                      <tr key={o.id} className={o.status}>
+                        <td>{CAT[o.category]}</td>
+                        <td>{o.source?.note ?? o.name}</td>
+                        <td className="pre">{humanize(spec, o.expected)}</td>
+                        <td className="pre">{humanize(spec, o.actual)}</td>
+                        <td>{o.status === "pass" ? "As expected" : o.status === "disagree" ? "Differs from past AI" : <span className="bad">Failed</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted small">Every case also compares the tool with a separate reference version of the same rules. Made-up cases use seed {r.fuzz.seed}, so the test can be repeated exactly.</p>
+            </div>
+          ) : null}
+        </details>
+      </section>
+    </div>
+  );
+}
+
+/** Save the tool to your library so Claude and other AI apps can call it through your connector. */
+function LibrarySection({ tool }: { tool: ToolDetail }) {
+  const { state, toast } = useApp();
+  const [lib, setLib] = useState<LibraryView | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.library().then(setLib, () => setLib(null)); }, [tool.slug]);
+  const entry = lib?.tools.find((t) => t.slug === tool.slug && t.workspace === state?.workspaceId);
+  async function toggle() {
+    setBusy(true);
+    try {
+      if (entry) { setLib(await api.libraryRemove(entry.name)); toast(`Removed ${tool.name} from your library`); }
+      else { setLib(await api.libraryAdd(tool.slug)); toast(`Added ${tool.name} to your library`); }
+    } catch (e) { toast((e as Error).message); }
+    setBusy(false);
+  }
+  return (
+    <section className="section">
+      <h2>In Claude and other AI apps</h2>
+      <p>{entry ? <>This tool is in your library as <code>{entry.name}</code>. Apps connected to Rote can call it; the AI asks it for the answer instead of working it out.</> : "Add it to your library and any AI app connected to Rote can call it. The app sends values and gets this tool’s exact answer, with its checks."}</p>
+      <div className="row-actions">
+        <button className={`btn ${entry ? "" : "primary"}`} onClick={toggle} disabled={busy || !lib} aria-pressed={!!entry}>{entry ? "Remove from my library" : "Add to my library"}</button>
+        <a className="btn quiet" href="#/connect">How to connect</a>
+      </div>
     </section>
   );
 }
 
-function initialValues(fields: Field[]) {
-  return Object.fromEntries(fields.map((f) => [f.name, f.example === undefined || f.example === null ? "" : String(f.example)]));
-}
-
-function toInput(fields: Field[], values: Record<string, string>) {
-  const out: Record<string, unknown> = {};
-  for (const f of fields) {
-    const v = values[f.name] ?? "";
-    if (v === "") continue;
-    if (f.type === "number" || f.type === "integer") out[f.name] = /^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(v) ? Number(v) : v;
-    else if (f.type === "boolean") out[f.name] = v === "true";
-    else out[f.name] = v;
-  }
-  return out;
-}
-
-function fmtOut(o: Output | undefined, v: unknown) {
-  if (v === null || v === undefined) return "—";
-  if (typeof v === "boolean") return v ? "Yes" : "No";
-  if (typeof v === "number") {
-    if (o?.format === "currency") return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (o?.format === "percent") return `${v}%`;
-    if (o?.format === "ratio") return `${v}×`;
-    return String(v);
-  }
-  return String(v);
-}
-
-function RunTab({ tool, onRan }: { tool: ToolDetail; onRan: () => void }) {
-  const fields = tool.spec.inputs;
-  const [values, setValues] = useState<Record<string, string>>(() => initialValues(fields));
-  const [run, setRun] = useState<Run | null>(tool.recentRuns[0] ?? null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [flash, setFlash] = useState(0);
-  const fieldErrors = useMemo(() => {
-    const m = new Map<string, string>();
-    if (run && !run.output.ok && run.output.error.fields) for (const f of run.output.error.fields) m.set(f.field, f.message);
-    return m;
-  }, [run]);
-
-  async function go() {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api.run(tool.slug, toInput(fields, values));
-      setRun(r);
-      setFlash((x) => x + 1);
-      onRan();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const out = run?.output;
-  return (
-    <div style={{ display: "grid", gap: 20 }}>
-      <form className="section" onSubmit={(e) => { e.preventDefault(); go(); }} noValidate>
-        <span className="box-label" style={{ display: "flex", justifyContent: "space-between" }}>
-          <span>Inputs</span>
-          {tool.spec.examples.length ? (
-            <select aria-label="Load a past case" style={{ maxWidth: "62%", minWidth: 0, textOverflow: "ellipsis", border: 0, background: "transparent", color: "var(--carbon)", fontSize: 12, textTransform: "none", letterSpacing: 0, cursor: "pointer" }} value="" onChange={(e) => {
-              const ex = tool.spec.examples[Number(e.target.value)];
-              if (ex) setValues({ ...Object.fromEntries(fields.map((f) => [f.name, ""])), ...Object.fromEntries(Object.entries(ex.input).map(([k, v]) => [k, String(v)])) });
-            }}>
-              <option value="">Load a case from your chats…</option>
-              {tool.spec.examples.map((ex, i) => <option key={i} value={i}>{ex.note}</option>)}
-            </select>
-          ) : null}
-        </span>
-        <div className="grid-form">
-          {fields.map((f) => {
-            const err = fieldErrors.get(f.name);
-            const id = `in-${f.name}`;
-            return (
-              <div key={f.name} className={`field ${err ? "invalid" : ""}`} style={f.type === "text" || f.type === "url" ? { gridColumn: "1 / -1" } : undefined}>
-                <label htmlFor={id}>{f.label}{f.required ? "" : " (optional)"}</label>
-                {f.type === "choice" ? (
-                  <select id={id} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} aria-invalid={!!err}>
-                    <option value="">Choose…</option>
-                    {f.choices.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                ) : f.type === "boolean" ? (
-                  <select id={id} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}><option value="">Choose…</option><option value="true">Yes</option><option value="false">No</option></select>
-                ) : (
-                  <input id={id} type={f.type === "date" ? "date" : "text"} inputMode={f.type === "number" || f.type === "integer" ? "decimal" : f.type === "url" ? "url" : undefined} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} />
-                )}
-                {err ? <span className="err" id={`${id}-err`}>{err}</span> : f.help ? <span className="help">{f.help}</span> : null}
-              </div>
-            );
-          })}
-        </div>
-        <div className="actions">
-          <button className="btn primary" type="submit" disabled={busy}>{busy ? "Running…" : `Run ${tool.name}`}</button>
-          <button className="btn" type="button" onClick={() => setValues(initialValues(fields))}>Reset</button>
-          <span className="note">Runs v{tool.version} locally. No AI call.</span>
-        </div>
-      </form>
-      {error ? <ErrorNotice>{error}</ErrorNotice> : null}
-      {run && out ? (
-        <div className="receipt" key={flash}>
-          <div className={flash ? "flash" : ""}>
-            <div className="r-head">
-              <span className="serial">No. {run.id}</span>
-              {out.ok ? (
-                tool.spec.rules.some((r) => r.kind === "check" && r.status === "approved") ? <span className={`verdict ${out.passed ? "ok" : "bad"}`}>{out.passed ? "Passes every rule" : `${out.checks.filter((c: any) => !c.passed && c.severity === "error").length} rule${out.checks.filter((c: any) => !c.passed && c.severity === "error").length === 1 ? "" : "s"} broken`}</span> : <span className="verdict ok">Computed</span>
-              ) : (
-                <span className="verdict bad">{out.error.code === "VALIDATION_ERROR" ? "Check the inputs" : out.error.code === "RULE_VIOLATION" ? `Rejected by ${out.error.rule}` : "Couldn't compute"}</span>
-              )}
-              <span className="mono muted" style={{ fontSize: 11.5 }}>v{run.version} · {run.via === "api" ? "via API" : "in app"} · {run.ms < 1 ? "<1" : run.ms} ms</span>
-            </div>
-            {out.ok ? (
-              <>
-                {Object.keys(out.result).length ? (
-                  <div className="outs">
-                    {Object.entries(out.result).map(([k, v]) => {
-                      const o = tool.spec.outputs.find((x) => x.name === k);
-                      const wide = typeof v === "string" && v.length > 24;
-                      return (
-                        <div key={k} className={`out ${wide ? "wide" : ""}`}>
-                          <div className="box-label" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 500, fontSize: 11 }}>{o?.label ?? k}</div>
-                          <div className="v">{fmtOut(o, v)}</div>
-                          {wide ? <div style={{ marginTop: 8 }}><CopyLine text={String(v)} /></div> : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
-                <div className="checks">
-                  {out.checks.map((c: any) => (
-                    <div key={c.id} className={`c ${c.skipped ? "skip" : c.passed ? "" : c.severity === "warning" ? "warnc" : "fail"}`}>
-                      <span style={{ color: c.passed ? "var(--carbon)" : "var(--rule)" }}>{c.skipped ? <Icon name="minus" size={14} /> : c.passed ? <Icon name="check" size={15} /> : <Icon name={c.severity === "warning" ? "alert" : "x"} size={15} />}</span>
-                      <span className="serial">{c.id}</span>
-                      <div>{c.description}{c.skipped ? <span className="muted"> · doesn't apply here</span> : null}{c.message ? <div className="m">{c.message}</div> : null}</div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div style={{ padding: "10px 12px" }}>
-                <p><b className="mono" style={{ color: "var(--rule)" }}>{out.error.code}</b> {out.error.message}</p>
-                {out.error.fields ? <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{out.error.fields.map((f: any) => <li key={f.field + f.message}><code>{f.field}</code>: {f.message}</li>)}</ul> : null}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="empty"><p className="muted">Run the tool to get a numbered receipt. Every run is logged under Runs with its exact inputs and version.</p></div>
-      )}
-    </div>
-  );
-}
-
-const CAT: Record<Category, { label: string; blurb: string }> = {
-  history: { label: "From your chats", blurb: "Inputs you gave before, checked against what the AI answered then" },
-  boundary: { label: "Boundaries", blurb: "At, just inside and just outside every approved limit" },
-  invalid: { label: "Bad input", blurb: "Missing, malformed and unknown fields must fail clearly" },
-  unseen: { label: "Never seen", blurb: "Generated inputs: same as the reference, twice, never a crash" },
-};
-
-function TestsTab({ tool }: { tool: ToolDetail }) {
-  const r = tool.report;
-  const [cat, setCat] = useState<Category | "all">("all");
-  const rows = r.outcomes.filter((o) => cat === "all" || o.category === cat);
-  const { openConversation } = useApp();
-  return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <div className="tally" role="group" aria-label="Filter tests by kind">
-        {(Object.keys(CAT) as Category[]).map((c) => (
-          <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? "all" : c)}>
-            <span className="box-label">{CAT[c].label}</span>
-            <div className={`v ${r.byCategory[c].passed < r.byCategory[c].total ? "bad" : ""}`}>{c === "unseen" ? r.fuzz.runs : `${r.byCategory[c].passed}/${r.byCategory[c].total}`}</div>
-            <p>{c === "unseen" ? `${r.fuzz.mismatches + r.fuzz.crashes + r.fuzz.nondeterministic === 0 ? "all match the reference" : "problems found"}` : CAT[c].blurb}</p>
-          </button>
-        ))}
-      </div>
-      {r.disagreements ? (
-        <div className="notice warn"><Icon name="alert" /><span><b>The tool disagrees with {r.disagreements} past AI answer{r.disagreements === 1 ? "" : "s"}.</b> Rote recomputed them from your approved rules. Read the chat to see which was right; past answers don't fail the build.</span></div>
-      ) : null}
-      {r.failed ? <ErrorNotice>{r.failed} test{r.failed === 1 ? "" : "s"} failed. The tool still runs, but check the failing cases before relying on it.</ErrorNotice> : null}
-      {cat !== "all" ? <p style={{ fontSize: 13 }}>Showing {CAT[cat].label.toLowerCase()} · <button className="btn quiet small" onClick={() => setCat("all")}>Show all {r.total}</button></p> : null}
-      <table className="ruled">
-        <colgroup><col style={{ width: 60 }} /><col style={{ width: "28%" }} /><col style={{ width: "22%" }} /><col /><col style={{ width: 128 }} /></colgroup>
-        <thead><tr><th>No.</th><th>Case</th><th>Expected</th><th>Tool gave</th><th>Result</th></tr></thead>
-        <tbody>
-          {rows.map((o: TestOutcome) => (
-            <tr key={o.id} className={o.status === "fail" ? "fail" : o.status === "disagree" ? "disagree" : ""}>
-              <td><span className="serial">{o.id}</span></td>
-              <td>
-                {o.name}
-                {o.source ? <div><button className="btn quiet small" style={{ padding: 0, minHeight: 0 }} onClick={() => openConversation(o.source!.conversationId)}>{o.source.conversationId}</button></div> : null}
-                {o.input && o.category !== "history" ? <div className="mono muted" style={{ fontSize: 11, marginTop: 2 }}>{JSON.stringify(o.input).slice(0, 110)}{JSON.stringify(o.input).length > 110 ? "…" : ""}</div> : null}
-              </td>
-              <td className="mono">{o.expected.split(", ").map((x, i) => <div key={i}>{x}</div>)}</td>
-              <td className="mono">{o.actual.split(/, (?=[a-z_]+ = |R\d+ )/).map((x, i) => <div key={i}>{x}</div>)}{o.detail && o.status !== "pass" ? <div style={{ color: "var(--rule)", fontFamily: "var(--ui)", fontSize: 12, marginTop: 4 }}>{o.detail}</div> : null}</td>
-              <td>{o.status === "pass" ? <span className="tag carbon">Pass</span> : o.status === "disagree" ? <span className="tag canary">Past AI differs</span> : <span className="tag rule">Fail</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted" style={{ fontSize: 12 }}>Every case also checks that the compiled code returns exactly what the reference interpreter returns for the approved spec. Generated inputs use seed {r.fuzz.seed}, so this report can be reproduced.</p>
-    </div>
-  );
-}
-
-function ApiTab({ tool }: { tool: ToolDetail }) {
+function ShareTab({ tool }: { tool: ToolDetail }) {
   const url = `${location.origin}/t/${tool.slug}`;
   const example = JSON.stringify(Object.fromEntries(tool.spec.inputs.map((f) => [f.name, f.example])));
   const curl = `curl -s ${url} -H 'content-type: application/json' -d '${example.replace(/'/g, "'\\''")}'`;
+  const [showCode, setShowCode] = useState(false);
   return (
-    <div style={{ display: "grid", gap: 18 }}>
-      <div className="section">
-        <span className="box-label">Endpoint</span>
-        <CopyLine text={`POST ${url}`} />
-        <p className="muted" style={{ fontSize: 12.5 }}>JSON in, JSON out. 200 with results and rule checks; 422 with a field-level error code. No key, no AI.</p>
-      </div>
-      <div className="section">
-        <span className="box-label">Try it from a terminal</span>
-        <CopyLine text={curl} />
-      </div>
-      <div className="section">
-        <span className="box-label">Take it with you</span>
-        <div className="actions">
-          <a className="btn primary" href={`/api/tools/${tool.slug}/export`} download><Icon name="download" /> Download package (.zip)</a>
-          <a className="btn" href={`/t/${tool.slug}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI 3.1 <Icon name="external" size={14} /></a>
+    <div className="tab-body">
+      <LibrarySection tool={tool} />
+      <section className="section">
+        <h2>From other apps</h2>
+        <p>Spreadsheets, automation apps like Zapier, or your website can send values to this web address and get the answer back.</p>
+        <CopyLine text={`POST ${url}`} label="Copy address" />
+        <p className="muted small">This address needs no token, so only programs on this computer can reach it while Rote answers on localhost. Your library’s address and token are on the Connect page.</p>
+      </section>
+      <section className="section">
+        <h2>Take it with you</h2>
+        <p>Download the tool as a small program that runs anywhere, without Rote or AI. It comes with its tests.</p>
+        <div><a className="btn" href={`/api/tools/${tool.slug}/export`} download><Icon name="download" size={14} /> Download {tool.name}</a></div>
+      </section>
+      <details className="disclose block">
+        <summary>Details for developers</summary>
+        <div className="disclose-body dev">
+          <h3>Call it from a terminal</h3>
+          <CopyLine text={curl} label="Copy command" />
+          <p className="small">JSON in, JSON out. 200 with results and rule checks; 422 with a field-level error code. <a href={`/t/${tool.slug}/openapi.json`} target="_blank" rel="noreferrer">OpenAPI 3.1 description <Icon name="external" size={12} /></a></p>
+          <h3>What’s in the download</h3>
+          <p className="small"><code>tool.mjs</code> (no dependencies), <code>server.mjs</code>, <code>tool.test.mjs</code> with the pinned test cases (<code>node --test</code>), JSON Schemas, OpenAPI and the approved rules.</p>
+          <h3>Input schema</h3>
+          <pre className="code">{JSON.stringify(tool.openapi?.paths?.[`/t/${tool.slug}`]?.post?.requestBody?.content?.["application/json"]?.schema ?? {}, null, 2)}</pre>
+          <h3>Generated code</h3>
+          <p className="small">Built from {tool.opsUsed.length} library operations ({tool.opsUsed.join(", ")}). This is the exact file the address runs and the download contains.</p>
+          {showCode ? <pre className="code">{tool.source}</pre> : <button className="btn small" onClick={() => setShowCode(true)}>Show code</button>}
+          <h3>Versions</h3>
+          <table className="ruled">
+            <thead><tr><th>Version</th><th>Created</th><th>Tests</th><th>Fingerprint</th></tr></thead>
+            <tbody>
+              {[...tool.versions].reverse().map((v) => (
+                <tr key={v.version}><td>{v.version}{v.version === tool.version ? " (in use)" : ""}</td><td>{fmtDateTime(v.compiledAt)}</td><td>{v.total - v.failed} of {v.total}</td><td><code>{v.sourceHash}</code></td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <p className="muted" style={{ fontSize: 12.5 }}>The package holds <code>tool.mjs</code> (no dependencies), <code>server.mjs</code>, <code>tool.test.mjs</code> with {tool.report.total - 1} pinned cases (<code>node --test</code>), JSON Schemas, OpenAPI and the approved spec.</p>
-      </div>
-      <div className="section">
-        <span className="box-label">Input schema</span>
-        <pre className="code">{JSON.stringify(tool.openapi?.paths?.[`/t/${tool.slug}`]?.post?.requestBody?.content?.["application/json"]?.schema ?? {}, null, 2)}</pre>
-      </div>
+      </details>
     </div>
   );
 }
 
-function CodeTab({ tool }: { tool: ToolDetail }) {
-  const lines = tool.source.split("\n");
+function HistoryTab({ tool }: { tool: ToolDetail }) {
+  const { go } = useApp();
+  if (!tool.recentRuns.length) {
+    return <div className="empty"><p>Nothing here yet. Results you save, and every answer given to other apps, appear here.</p></div>;
+  }
   return (
-    <div style={{ display: "grid", gap: 10 }}>
-      <p className="muted" style={{ fontSize: 13 }}>Compiled from the approved spec using {tool.opsUsed.length} library operations: <span className="mono carbon">{tool.opsUsed.join(", ")}</span>. This is the exact file the API runs and the export contains.</p>
-      <pre className="code" aria-label="Generated source">
-        {lines.map((l, i) => <div key={i} className={l.trim().startsWith("//") ? "cm" : undefined}>{l || " "}</div>)}
-      </pre>
+    <div className="tab-body">
+      <ul className="history">
+        {tool.recentRuns.map((r) => <HistoryRow key={r.id} run={r} spec={tool.spec} onReuse={() => { handoff.inputs = { slug: tool.slug, input: r.input ?? {} }; go(`#/tools/${tool.slug}`); }} />)}
+      </ul>
     </div>
   );
 }
 
-function VersionsTab({ tool }: { tool: ToolDetail }) {
+export function HistoryRow({ run, spec, onReuse, toolName }: { run: Run; spec?: Spec; onReuse?: () => void; toolName?: string }) {
+  const v = spec ? verdictOf(run.output, spec.inputs) : null;
+  const ok = run.output?.ok && v?.kind !== "problem";
   return (
-    <table className="ruled">
-      <thead><tr><th>Version</th><th>Compiled</th><th>Tests</th><th>Source hash</th></tr></thead>
-      <tbody>
-        {[...tool.versions].reverse().map((v) => (
-          <tr key={v.version}>
-            <td className="mono">v{v.version}{v.version === tool.version ? " (live)" : ""}</td>
-            <td>{new Date(v.compiledAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</td>
-            <td className="mono">{v.total - v.failed}/{v.total}</td>
-            <td className="mono">#{v.sourceHash}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <li className="h-row">
+      <span className={`verdict-icon ${v?.kind ?? (run.output?.ok ? "clear" : "error")}`} aria-hidden="true"><Icon name={ok ? (v?.kind === "warn" ? "alert" : "check") : "x"} size={14} /></span>
+      <div className="h-main">
+        <span className="h-title">{toolName ? <b>{toolName}: </b> : null}{v?.title ?? (run.output?.ok ? "Done" : run.output?.error?.message)}</span>
+        <span className="h-for">{spec && run.input && typeof run.input === "object" ? inputSummary(spec.inputs, run.input) || "No values" : null}</span>
+      </div>
+      <span className="h-when">{fmtDateTime(run.at)}<br /><span className="muted">{run.via === "api" ? "From another app" : "Saved in Rote"}{run.version ? ` · version ${run.version}` : ""}</span></span>
+      {onReuse && run.input && typeof run.input === "object" ? <button className="btn small" onClick={onReuse}>Use these values</button> : <span />}
+    </li>
   );
 }
+

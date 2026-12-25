@@ -1,0 +1,602 @@
+{
+  "engine": "external",
+  "model": "Claude Opus 5.5 subagent via the Rote skill (run 1)",
+  "rulesApprovedBy": "benchmark (auto-approved, no person)",
+  "environment": {
+    "node": "v24.23.0",
+    "platform": "darwin-arm64",
+    "commit": "0c26a11",
+    "corpusSha256": "f62173d057a37d76",
+    "ranAt": "2026-12-25T19:45:37.272Z"
+  },
+  "discovery": {
+    "ms": null,
+    "usage": {
+      "agentTokensReported": 68546
+    },
+    "grouping": {
+      "precision": 1,
+      "recall": 0.762,
+      "f1": 0.865
+    },
+    "tasksFound": "15/16",
+    "judgementAccuracy": 1,
+    "undecided": 5,
+    "parserParityChatGPTvsClaude": null
+  },
+  "creation": {
+    "toolsCreated": "10/10",
+    "meanCorrectness": 1,
+    "meanMutationScore": 0.795
+  },
+  "aiUsageTotal": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheReadTokens": 0
+  },
+  "perTask": [
+    {
+      "task": "vat-total",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 9,
+      "found": true,
+      "coverage": 0.56,
+      "purity": 1,
+      "judgedAutomatable": true,
+      "judgementCorrect": true,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 1,
+        "evidenceDropped": 0,
+        "examplesKept": 5,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 9,
+      "tests": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "pastAnswersDiffer": 0
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 59,
+        "correct": 59,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 7,
+        "detectedByHistoryTests": 4,
+        "score": 0.571
+      },
+      "latency": {
+        "p50us": 0.15,
+        "p95us": 0.23
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "courier-charge",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 7,
+      "found": true,
+      "coverage": 0.57,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 3,
+        "evidenceDropped": 0,
+        "examplesKept": 4,
+        "examplesDropped": 0,
+        "expectedDropped": 1
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 5,
+      "tests": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "pastAnswersDiffer": 0
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 57,
+        "correct": 57,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 6,
+        "detectedByHistoryTests": 3,
+        "score": 0.5
+      },
+      "latency": {
+        "p50us": 0.14,
+        "p95us": 0.24
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "bill-split",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": true,
+      "judgementCorrect": true,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 0,
+        "evidenceDropped": 0,
+        "examplesKept": 6,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 7,
+      "tests": {
+        "total": 20,
+        "passed": 19,
+        "failed": 0,
+        "pastAnswersDiffer": 1
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 56,
+        "correct": 56,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 10,
+        "detectedByHistoryTests": 10,
+        "score": 1
+      },
+      "latency": {
+        "p50us": 0.24,
+        "p95us": 0.37
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "invoice-due-date",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": true,
+      "judgementCorrect": true,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 0,
+        "evidenceDropped": 0,
+        "examplesKept": 6,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 6,
+      "tests": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0,
+        "pastAnswersDiffer": 0
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 56,
+        "correct": 56,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 0,
+        "detectedByHistoryTests": 0,
+        "score": null
+      },
+      "latency": {
+        "p50us": 1.06,
+        "p95us": 1.28
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "password-policy",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": true,
+      "judgementCorrect": true,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 4,
+        "evidenceDropped": 0,
+        "examplesKept": 3,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 9,
+      "tests": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "pastAnswersDiffer": 0
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 56,
+        "correct": 56,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 7,
+        "detectedByHistoryTests": 2,
+        "score": 0.286
+      },
+      "latency": {
+        "p50us": 0.39,
+        "p95us": 0.44
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "recipe-scale",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 0,
+        "evidenceDropped": 0,
+        "examplesKept": 5,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 4,
+      "tests": {
+        "total": 13,
+        "passed": 12,
+        "failed": 0,
+        "pastAnswersDiffer": 1
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 55,
+        "correct": 55,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 4,
+        "detectedByHistoryTests": 4,
+        "score": 1
+      },
+      "latency": {
+        "p50us": 0.11,
+        "p95us": 0.21
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "roas-reworded",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": true,
+      "coverage": 0.83,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 0,
+        "evidenceDropped": 0,
+        "examplesKept": 5,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 4,
+      "tests": {
+        "total": 16,
+        "passed": 15,
+        "failed": 0,
+        "pastAnswersDiffer": 1
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 56,
+        "correct": 56,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 4,
+        "detectedByHistoryTests": 4,
+        "score": 1
+      },
+      "latency": {
+        "p50us": 0.16,
+        "p95us": 0.2
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "newsletter-link",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": true,
+      "judgementCorrect": true,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 2,
+        "evidenceDropped": 0,
+        "examplesKept": 5,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 7,
+      "tests": {
+        "total": 11,
+        "passed": 11,
+        "failed": 0,
+        "pastAnswersDiffer": 0
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 55,
+        "correct": 55,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 0,
+        "detectedByHistoryTests": 0,
+        "score": null
+      },
+      "latency": {
+        "p50us": 0.94,
+        "p95us": 1.15
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "late-fee",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 0.8,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 3,
+        "evidenceDropped": 0,
+        "examplesKept": 4,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 8,
+      "tests": {
+        "total": 13,
+        "passed": 12,
+        "failed": 0,
+        "pastAnswersDiffer": 1
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 55,
+        "correct": 55,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 11,
+        "detectedByHistoryTests": 11,
+        "score": 1
+      },
+      "latency": {
+        "p50us": 0.25,
+        "p95us": 0.31
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "discount-margin",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 0.8,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "draftMs": 0,
+      "draftUsage": {
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "grounding": {
+        "evidenceKept": 0,
+        "evidenceDropped": 0,
+        "examplesKept": 4,
+        "examplesDropped": 0,
+        "expectedDropped": 0
+      },
+      "specIssues": 0,
+      "buildAndTestMs": 8,
+      "tests": {
+        "total": 19,
+        "passed": 18,
+        "failed": 0,
+        "pastAnswersDiffer": 1
+      },
+      "correctness": {
+        "measurable": true,
+        "cases": 55,
+        "correct": 55,
+        "accuracy": 1,
+        "unmappedOutputs": []
+      },
+      "mutation": {
+        "mutants": 10,
+        "detectedByHistoryTests": 10,
+        "score": 1
+      },
+      "latency": {
+        "p50us": 0.26,
+        "p95us": 0.31
+      },
+      "toolCreated": true
+    },
+    {
+      "task": "product-copy",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "customer-reply",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "name-ideas",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 4,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "summarise",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 4,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "caption",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "strategy",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 3,
+      "found": false
+    }
+  ]
+}

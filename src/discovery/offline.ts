@@ -26,7 +26,7 @@ export interface Opportunity {
   why: string;
   callsPerMonth: number;
   samples: Evidence[];
-  foundBy: "claude" | "offline";
+  foundBy: "claude" | "offline" | "external";
 }
 
 const userText = (c: Conversation) => c.messages.filter((m) => m.role === "user").map((m) => m.text).join("\n");

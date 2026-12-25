@@ -4,16 +4,22 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web \"tsx watch src/server/index.ts\" \"vite\"",
+    "dev": "concurrently -k -n api,web \"ROTE_HOME=./data tsx watch --exclude './data/**' src/server/index.ts\" \"vite\"",
     "server": "tsx src/server/index.ts",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.cli.config.ts",
     "start": "NODE_ENV=production tsx src/server/index.ts",
     "test": "vitest run",
-    "sample": "tsx scripts/make-sample.ts"
+    "sample": "tsx scripts/make-sample.ts",
+    "prepack": "npm run build",
+    "cli": "tsx src/cli/rote.ts",
+    "bench": "tsx bench/run.ts",
+    "bench:corpus": "tsx bench/corpus.ts",
+    "site": "vite site --port 5190"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@hono/node-server": "^2.2.0",
+    "fastmcp": "4.30.43",
     "fflate": "^0.8.4",
     "hono": "^5.0.5",
     "react": "^19.3.1",
@@ -21,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -30,5 +37,19 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "bin": {
+    "rote": "bin/rote.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "dist-cli",
+    "data/sample",
+    "skills",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -101,6 +101,32 @@ export interface Checked {
 }
 
 const IDENT = /^[a-z][a-z0-9_]*$/;
+
+/**
+ * Patterns run inside the server on every call, so one that backtracks catastrophically
+ * (e.g. ^(a+)+$) could freeze it. Reject the shapes that cause that: a quantified group that
+ * itself contains a quantifier or an alternation. A heuristic, deliberately strict; the op also
+ * caps the text it checks at 1000 characters.
+ */
+export function unsafePattern(src: string): string | null {
+  if (src.length > 200) return "is too long (over 200 characters)";
+  try { new RegExp(src); } catch (e) { return `is not a valid pattern: ${(e as Error).message}`; }
+  const s = src.replace(/\\./g, "_").replace(/\[(?:[^\]\\]|\\.)*\]/g, "_");
+  const stack: { quantInside: boolean; alt: boolean }[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "(") stack.push({ quantInside: false, alt: false });
+    else if (c === ")") {
+      const g = stack.pop();
+      const next = s[i + 1];
+      const quantified = next === "*" || next === "+" || next === "{" || (next === "?" && false);
+      if (g && quantified && (g.quantInside || g.alt)) return "repeats a group that itself repeats or has alternatives, which can take forever on some text";
+      if (g && stack.length && (g.quantInside || quantified)) stack[stack.length - 1].quantInside = true;
+    } else if ((c === "*" || c === "+" || c === "{") && stack.length) stack[stack.length - 1].quantInside = true;
+    else if (c === "|" && stack.length) stack[stack.length - 1].alt = true;
+  }
+  return null;
+}
 const RESERVED = new Set(["and", "or", "not", "true", "false", "input", "out", "params"]);
 
 /** Static checks: names, references, op arity and types. A spec with issues does not compile. */
@@ -144,6 +170,14 @@ export function checkSpec(spec: Spec): Checked {
           issues.push({ where, message: `${n.op}() takes ${def.rest ? `at least ${min}` : min} argument${min === 1 ? "" : "s"}, got ${n.args.length}` });
         }
         const argTypes = n.args.map((a) => typeOf(a, where, scope));
+        if (n.op === "matches" && n.args[1]) {
+          const p = n.args[1];
+          if (p.k !== "str") issues.push({ where, message: "matches() needs its pattern written out as text in the rule, not taken from an input or value" });
+          else {
+            const problem = unsafePattern(p.v);
+            if (problem) issues.push({ where, message: `matches() pattern ${problem}` });
+          }
+        }
         argTypes.forEach((t, i) => {
           const want = def.args[Math.min(i, def.args.length - 1)];
           if (want === "any" || t === "any") return;
@@ -191,6 +225,7 @@ export function checkSpec(spec: Spec): Checked {
   const seenIds = new Set<string>();
   for (const r of spec.rules) {
     const where = `rule ${r.id}`;
+    if (!/^[A-Za-z][A-Za-z0-9_-]{0,15}$/.test(r.id)) issues.push({ where: "rule", message: `Rule id "${r.id.slice(0, 20)}" must be short letters and digits, like R1` });
     if (seenIds.has(r.id)) issues.push({ where, message: "Duplicate rule id" });
     seenIds.add(r.id);
     const sc = r.kind === "precondition" ? ruleScope : scope;

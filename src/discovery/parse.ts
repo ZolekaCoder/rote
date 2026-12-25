@@ -43,6 +43,13 @@ function parseChatGPT(data: any[]): Conversation[] {
       const m = n.message;
       const role = m?.author?.role;
       if (role !== "user" && role !== "assistant") continue;
+      // Real exports carry hidden messages: custom instructions ("user_editable_context") sit in every
+      // chat as a user turn, and tool/browsing output appears as assistant turns. Skip anything hidden
+      // or not plain conversation, or every chat would look alike.
+      const ct = m?.content?.content_type;
+      if (m?.metadata?.is_visually_hidden_from_conversation || m?.metadata?.is_user_system_message) continue;
+      if (ct && !["text", "multimodal_text"].includes(ct)) continue;
+      if (m?.recipient && m.recipient !== "all") continue;
       const text = textFromParts(m?.content?.parts) || (typeof m?.content?.text === "string" ? m.content.text : "");
       if (!text.trim()) continue;
       messages.push({ role, text, at: isoFromEpoch(m.create_time) });
@@ -58,7 +65,9 @@ function parseClaude(data: any[]): Conversation[] {
     for (const m of msgs) {
       const role = m.sender === "human" ? "user" : m.sender === "assistant" ? "assistant" : null;
       if (!role) continue;
-      const text = (typeof m.text === "string" && m.text.trim() ? m.text : textFromParts(m.content)).trim();
+      // Claude exports: content is a list of blocks; only "text" blocks are conversation (not tool_use / tool_result).
+      const blocks = Array.isArray(m.content) ? m.content.filter((b: any) => b && (b.type === undefined || b.type === "text")) : null;
+      const text = (blocks && blocks.length ? textFromParts(blocks) : typeof m.text === "string" ? m.text : "").trim();
       if (!text) continue;
       messages.push({ role, text, at: isoFromString(m.created_at) });
     }

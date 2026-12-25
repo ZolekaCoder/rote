@@ -1,0 +1,275 @@
+{
+  "name": "Ad performance calculator",
+  "slug": "ad-performance",
+  "summary": "ROAS, CAC, break-even ROAS and contribution from one set of campaign numbers.",
+  "inputs": [
+    {
+      "name": "revenue",
+      "label": "Revenue",
+      "type": "number",
+      "required": true,
+      "choices": [],
+      "min": 0,
+      "help": "Attributed revenue, in your currency",
+      "example": 4850
+    },
+    {
+      "name": "ad_spend",
+      "label": "Ad spend",
+      "type": "number",
+      "required": true,
+      "choices": [],
+      "min": 0,
+      "help": "",
+      "example": 1520
+    },
+    {
+      "name": "new_customers",
+      "label": "New customers",
+      "type": "integer",
+      "required": true,
+      "choices": [],
+      "min": 0,
+      "help": "",
+      "example": 41
+    },
+    {
+      "name": "gross_margin_percent",
+      "label": "Gross margin %",
+      "type": "number",
+      "required": true,
+      "choices": [],
+      "min": 0,
+      "help": "",
+      "example": 62
+    }
+  ],
+  "params": [
+    {
+      "name": "max_cac",
+      "label": "Highest acceptable CAC",
+      "type": "number",
+      "value": 35,
+      "evidence": [
+        {
+          "conversationId": "kc-0011",
+          "quote": "I want CAC under 35."
+        },
+        {
+          "conversationId": "kc-0014",
+          "quote": "I want CAC under 35."
+        },
+        {
+          "conversationId": "kc-0019",
+          "quote": "I want CAC under 35."
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "kind": "precondition",
+      "severity": "error",
+      "description": "Ad spend is above zero",
+      "when": "",
+      "assert": "ad_spend > 0",
+      "message": "Ad spend is {ad_spend}; ROAS needs spend above 0",
+      "evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "R2",
+      "kind": "precondition",
+      "severity": "error",
+      "description": "At least one new customer",
+      "when": "",
+      "assert": "new_customers > 0",
+      "message": "CAC needs at least one new customer (got {new_customers})",
+      "evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "R3",
+      "kind": "precondition",
+      "severity": "error",
+      "description": "Margin is between 0 and 100%",
+      "when": "",
+      "assert": "gross_margin_percent > 0 and gross_margin_percent <= 100",
+      "message": "Gross margin must be above 0% and at most 100% (got {gross_margin_percent}%)",
+      "evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "R4",
+      "kind": "check",
+      "severity": "warning",
+      "description": "Campaign earns back its spend after margin",
+      "when": "",
+      "assert": "roas >= break_even_roas",
+      "message": "ROAS {roas} is below break-even {break_even_roas}",
+      "evidence": [],
+      "status": "approved"
+    },
+    {
+      "id": "R5",
+      "kind": "check",
+      "severity": "warning",
+      "description": "CAC stays under your ceiling",
+      "when": "",
+      "assert": "cac <= max_cac",
+      "message": "CAC {cac} is above your ceiling of {max_cac}",
+      "evidence": [
+        {
+          "conversationId": "kc-0011",
+          "quote": "I want CAC under 35."
+        },
+        {
+          "conversationId": "kc-0014",
+          "quote": "I want CAC under 35."
+        }
+      ],
+      "status": "approved"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "roas",
+      "label": "ROAS",
+      "formula": "round(revenue / ad_spend, 2)",
+      "format": "ratio"
+    },
+    {
+      "name": "cac",
+      "label": "CAC",
+      "formula": "round(ad_spend / new_customers, 2)",
+      "format": "currency"
+    },
+    {
+      "name": "break_even_roas",
+      "label": "Break-even ROAS",
+      "formula": "round(100 / gross_margin_percent, 2)",
+      "format": "ratio"
+    },
+    {
+      "name": "contribution",
+      "label": "Contribution after ads",
+      "formula": "round(revenue * gross_margin_percent / 100 - ad_spend, 2)",
+      "format": "currency"
+    }
+  ],
+  "examples": [
+    {
+      "conversationId": "kc-0011",
+      "note": "Spend 880, revenue 3064",
+      "input": {
+        "revenue": 3064,
+        "ad_spend": 880,
+        "new_customers": 64,
+        "gross_margin_percent": 62
+      },
+      "expected": {
+        "roas": 3.48,
+        "cac": 13.75
+      }
+    },
+    {
+      "conversationId": "kc-0014",
+      "note": "Spend 577, revenue 1509",
+      "input": {
+        "revenue": 1509,
+        "ad_spend": 577,
+        "new_customers": 79,
+        "gross_margin_percent": 62
+      },
+      "expected": {
+        "roas": 2.62,
+        "cac": 7.3
+      }
+    },
+    {
+      "conversationId": "kc-0019",
+      "note": "Spend 1683, revenue 7084",
+      "input": {
+        "revenue": 7084,
+        "ad_spend": 1683,
+        "new_customers": 41,
+        "gross_margin_percent": 62
+      },
+      "expected": {
+        "roas": 4.21,
+        "cac": 41.05
+      }
+    },
+    {
+      "conversationId": "kc-0073",
+      "note": "Spend 330, revenue 906",
+      "input": {
+        "revenue": 906,
+        "ad_spend": 330,
+        "new_customers": 21,
+        "gross_margin_percent": 60
+      },
+      "expected": {
+        "roas": 2.75,
+        "cac": 15.71
+      }
+    },
+    {
+      "conversationId": "kc-0109",
+      "note": "Spend 913, revenue 3878",
+      "input": {
+        "revenue": 3878,
+        "ad_spend": 913,
+        "new_customers": 34,
+        "gross_margin_percent": 64
+      },
+      "expected": {
+        "roas": 4.56,
+        "cac": 26.85
+      }
+    },
+    {
+      "conversationId": "kc-0115",
+      "note": "Spend 795, revenue 2839",
+      "input": {
+        "revenue": 2839,
+        "ad_spend": 795,
+        "new_customers": 55,
+        "gross_margin_percent": 62
+      },
+      "expected": {
+        "roas": 3.57,
+        "cac": 14.45
+      }
+    },
+    {
+      "conversationId": "kc-0123",
+      "note": "Spend 274, revenue 842",
+      "input": {
+        "revenue": 842,
+        "ad_spend": 274,
+        "new_customers": 39,
+        "gross_margin_percent": 58
+      },
+      "expected": {
+        "roas": 3.07,
+        "cac": 7.03
+      }
+    },
+    {
+      "conversationId": "kc-0150",
+      "note": "Spend 265, revenue 709",
+      "input": {
+        "revenue": 709,
+        "ad_spend": 265,
+        "new_customers": 42,
+        "gross_margin_percent": 58
+      },
+      "expected": {
+        "roas": 2.99,
+        "cac": 6.31
+      }
+    }
+  ]
+}

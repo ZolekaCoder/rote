@@ -1,0 +1,195 @@
+{
+  "engine": "offline",
+  "model": null,
+  "rulesApprovedBy": "benchmark (auto-approved, no person)",
+  "environment": {
+    "node": "v24.23.0",
+    "platform": "darwin-arm64",
+    "commit": "0c26a11",
+    "corpusSha256": "f62173d057a37d76",
+    "ranAt": "2026-12-25T19:45:38.388Z"
+  },
+  "discovery": {
+    "ms": 16,
+    "usage": {
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "grouping": {
+      "precision": 1,
+      "recall": 0.267,
+      "f1": 0.422
+    },
+    "tasksFound": "7/16",
+    "judgementAccuracy": 1,
+    "undecided": 6,
+    "parserParityChatGPTvsClaude": true
+  },
+  "creation": {
+    "toolsCreated": "0/10",
+    "meanCorrectness": null,
+    "meanMutationScore": null
+  },
+  "aiUsageTotal": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheReadTokens": 0
+  },
+  "perTask": [
+    {
+      "task": "vat-total",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 9,
+      "found": true,
+      "coverage": 0.44,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "courier-charge",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 7,
+      "found": true,
+      "coverage": 0.57,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "bill-split",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": false
+    },
+    {
+      "task": "invoice-due-date",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": false
+    },
+    {
+      "task": "password-policy",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": false
+    },
+    {
+      "task": "recipe-scale",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "roas-reworded",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 6,
+      "found": true,
+      "coverage": 0.83,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "newsletter-link",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": false
+    },
+    {
+      "task": "late-fee",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 0.8,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "discount-margin",
+      "automatable": true,
+      "expressible": true,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 0.8,
+      "purity": 1,
+      "judgedAutomatable": null,
+      "judgementCorrect": null,
+      "toolCreated": false,
+      "error": "Offline mode has no template for this task. Connect Claude, or write the spec with an agent (rote draft --spec)."
+    },
+    {
+      "task": "product-copy",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": false
+    },
+    {
+      "task": "customer-reply",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": false
+    },
+    {
+      "task": "name-ideas",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 4,
+      "found": false
+    },
+    {
+      "task": "summarise",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 4,
+      "found": false
+    },
+    {
+      "task": "caption",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 5,
+      "found": true,
+      "coverage": 1,
+      "purity": 1,
+      "judgedAutomatable": false,
+      "judgementCorrect": true
+    },
+    {
+      "task": "strategy",
+      "automatable": false,
+      "expressible": null,
+      "occurrences": 3,
+      "found": false
+    }
+  ]
+}
