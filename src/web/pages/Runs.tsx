@@ -14,7 +14,7 @@ export function RunsPage() {
         </div>
       </header>
       {runs.length ? (
-        <table className="ruled" style={{ marginTop: 18 }}>
+        <div className="table-scroll"><table className="ruled" style={{ marginTop: 18 }}>
           <colgroup><col style={{ width: 130 }} /><col style={{ width: "22%" }} /><col style={{ width: 70 }} /><col style={{ width: 70 }} /><col /><col style={{ width: 150 }} /></colgroup>
           <thead><tr><th>No.</th><th>Tool</th><th>Ver.</th><th>Via</th><th>Result</th><th>When</th></tr></thead>
           <tbody>
@@ -32,13 +32,13 @@ export function RunsPage() {
                   <td><a href={`#/tools/${r.slug}`} onClick={(e) => { e.preventDefault(); go(`#/tools/${r.slug}`); }}>{t?.name ?? r.slug}</a></td>
                   <td className="mono">v{r.version}</td>
                   <td>{r.via === "api" ? <span className="tag carbon">API</span> : <span className="tag plain">App</span>}</td>
-                  <td className="mono">{result}</td>
+                  <td style={{ color: o.ok && o.passed !== false ? "var(--ink)" : "var(--rule)", overflowWrap: "anywhere" }}>{result}</td>
                   <td>{new Date(r.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </table></div>
       ) : (
         <div className="empty" style={{ marginTop: 20 }}>
           <p>No runs yet. Open a tool and run it, or call its endpoint.</p>

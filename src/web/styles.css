@@ -42,7 +42,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--canary); color: var(--ink); }
-input, textarea, select, button { font: inherit; color: inherit; caret-color: var(--carbon); }
+input, textarea, select, button { font: inherit; color: inherit; caret-color: var(--carbon); accent-color: var(--carbon); }
 a { color: var(--carbon); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--carbon); outline-offset: 2px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
@@ -155,7 +155,9 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .section > .box-label .serial { text-transform: none; }
 
 .copy { position: relative; }
-.copy::before { content: ""; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--canary); z-index: 0; transition: background 250ms var(--ease); }
+.copy::before { content: ""; position: absolute; inset: 0; transform: translate(5px, 5px); background: var(--canary); box-shadow: 5px 5px 0 var(--canary-soft); z-index: 0; transition: background 250ms var(--ease), box-shadow 250ms var(--ease); }
+.copy.pinkc::before { box-shadow: 5px 5px 0 var(--pink-soft); }
+.copy.clear::before { box-shadow: none; }
 .copy.pinkc::before { background: var(--pink); }
 .copy.clear::before { background: transparent; }
 .copy > .copy-sheet { position: relative; z-index: 1; background: #fff; border: 1px solid var(--rule); }
@@ -218,7 +220,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 
 /* ---------- receipt ---------- */
 .receipt { position: relative; }
-.receipt::before { content: ""; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--pink); }
+.receipt::before { content: ""; position: absolute; inset: 0; transform: translate(5px, 5px); background: var(--pink); box-shadow: 5px 5px 0 var(--pink-soft); }
 .receipt > div { position: relative; background: #fff; border: 1px solid var(--rule); }
 .receipt .r-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--rule-hair); gap: 12px; }
 .receipt .outs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -248,8 +250,10 @@ table.ruled tr.fail td { background: #fff7f6; }
 table.ruled tr.disagree td { background: var(--canary-soft); }
 table.ruled td.mono { font-family: var(--mono); font-size: 12px; color: var(--carbon); }
 .tally { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule-hair); background: #fff; }
-.tally > div { padding: 10px 12px; border-left: 1px solid var(--rule-hair); }
-.tally > div:first-child { border-left: 0; }
+.tally > button { padding: 10px 12px; border: 0; border-left: 1px solid var(--rule-hair); background: transparent; text-align: left; cursor: pointer; min-height: 44px; }
+.tally > button:first-child { border-left: 0; }
+.tally > button:hover { background: var(--carbon-wash); }
+.tally > button[aria-pressed="true"] { background: var(--carbon-wash); box-shadow: inset 0 -2px 0 var(--carbon); }
 .tally .v { font-family: var(--mono); font-size: 20px; color: var(--carbon); margin-top: 2px; }
 .tally .v.bad { color: var(--rule); }
 .tally p { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
@@ -307,8 +311,8 @@ dialog.drawer::backdrop { background: rgba(30, 31, 36, 0.28); }
   .page-head { flex-direction: column; gap: 12px; }
   .strip { grid-template-columns: repeat(5, minmax(72px, 1fr)); overflow-x: auto; }
   .tally { grid-template-columns: repeat(2, 1fr); }
-  .tally > div:nth-child(3) { border-left: 0; }
-  .tally > div:nth-child(n+3) { border-top: 1px solid var(--rule-hair); }
+  .tally > button:nth-child(3) { border-left: 0; }
+  .tally > button:nth-child(n+3) { border-top: 1px solid var(--rule-hair); }
   .rule-row { grid-template-columns: 28px 26px minmax(0, 1fr); }
   .rule-row .acts { grid-column: 3; }
   .actions .note { margin-left: 0; }
@@ -318,7 +322,30 @@ dialog.drawer::backdrop { background: rgba(30, 31, 36, 0.28); }
 }
 .seg button:disabled { color: var(--ink-3); border-color: var(--stock-3); background: var(--stock-2); cursor: not-allowed; }
 .seg button:disabled + button { border-left: 1px solid var(--ink); }
-.field input::placeholder, .field textarea::placeholder { color: #8a8b92; }
+.field input::placeholder, .field textarea::placeholder { color: var(--ink-3); }
 .dock { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 12px; padding: 12px 0 14px; background: var(--stock); border-top: 1px solid var(--rule-hair); box-shadow: 0 -10px 18px -12px rgba(30, 31, 36, 0.18); }
 @media (max-width: 1180px) { .sheet, .sheet-head { scroll-margin-top: 64px; } }
 @media (max-width: 860px) { .dock .actions .note { display: none; } .dock { gap: 8px; padding: 8px 0 10px; } }
+
+.workspace.tools { grid-template-columns: minmax(300px, 0.62fr) minmax(0, 1.5fr); }
+.workspace > * { min-width: 0; }
+.detail-wrap { min-width: 0; scroll-margin-top: 64px; }
+.dock { margin-right: -12px; padding-right: 12px; margin-bottom: -12px; padding-bottom: 26px; }
+.strip .k .short { display: none; }
+.check[aria-checked="true"] { animation: press 280ms var(--ease); }
+@keyframes press { 0% { transform: scale(0.82); box-shadow: 0 0 0 0 var(--carbon-wash); } 60% { box-shadow: 0 0 0 6px var(--carbon-wash); } 100% { transform: none; box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 1180px) { .workspace.tools { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .strip .k .long { display: none; }
+  .strip .k .short { display: inline; }
+  .nav a { padding: 6px 6px; }
+}
+@media (max-width: 420px) { .nav .count { display: none; } .wordmark { padding-right: 4px; } }
+@media (max-width: 1180px) { .workspace, .workspace.tools, .import-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .shell { grid-template-columns: minmax(0, 1fr); } .receipt .r-head { flex-wrap: wrap; } }
+.sheet { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.sheet > * { min-width: 0; }
+.section { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+@media (max-width: 860px) { .table-scroll .ruled { min-width: 560px; } }
+.tally > button { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }

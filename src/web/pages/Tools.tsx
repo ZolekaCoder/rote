@@ -33,7 +33,7 @@ export function ToolsPage({ selected, tab }: { selected?: string; tab?: string }
           <p>Deterministic APIs built from your approved rules. They run here, over HTTP, or exported, with no AI and no API key.</p>
         </div>
       </header>
-      <div className="workspace" style={{ gridTemplateColumns: "minmax(300px, 0.62fr) minmax(0, 1.5fr)" }}>
+      <div className="workspace tools">
         <div className="ledger" role="navigation" aria-label="Tools">
           <div className="ledger-head" style={{ gridTemplateColumns: "70px 1fr 60px" }}><span>No.</span><span>Tool · tests · runs</span><span style={{ textAlign: "right" }}>Ver.</span></div>
           {tools.map((t) => (
@@ -154,7 +154,7 @@ function RunTab({ tool, onRan }: { tool: ToolDetail; onRan: () => void }) {
         <span className="box-label" style={{ display: "flex", justifyContent: "space-between" }}>
           <span>Inputs</span>
           {tool.spec.examples.length ? (
-            <select aria-label="Load a past case" style={{ border: 0, background: "transparent", color: "var(--carbon)", fontSize: 12, textTransform: "none", letterSpacing: 0, cursor: "pointer" }} value="" onChange={(e) => {
+            <select aria-label="Load a past case" style={{ maxWidth: "62%", minWidth: 0, textOverflow: "ellipsis", border: 0, background: "transparent", color: "var(--carbon)", fontSize: 12, textTransform: "none", letterSpacing: 0, cursor: "pointer" }} value="" onChange={(e) => {
               const ex = tool.spec.examples[Number(e.target.value)];
               if (ex) setValues({ ...Object.fromEntries(fields.map((f) => [f.name, ""])), ...Object.fromEntries(Object.entries(ex.input).map(([k, v]) => [k, String(v)])) });
             }}>
@@ -260,25 +260,22 @@ function TestsTab({ tool }: { tool: ToolDetail }) {
   const { openConversation } = useApp();
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div className="tally">
+      <div className="tally" role="group" aria-label="Filter tests by kind">
         {(Object.keys(CAT) as Category[]).map((c) => (
-          <div key={c}>
+          <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? "all" : c)}>
             <span className="box-label">{CAT[c].label}</span>
             <div className={`v ${r.byCategory[c].passed < r.byCategory[c].total ? "bad" : ""}`}>{c === "unseen" ? r.fuzz.runs : `${r.byCategory[c].passed}/${r.byCategory[c].total}`}</div>
             <p>{c === "unseen" ? `${r.fuzz.mismatches + r.fuzz.crashes + r.fuzz.nondeterministic === 0 ? "all match the reference" : "problems found"}` : CAT[c].blurb}</p>
-          </div>
+          </button>
         ))}
       </div>
       {r.disagreements ? (
         <div className="notice warn"><Icon name="alert" /><span><b>The tool disagrees with {r.disagreements} past AI answer{r.disagreements === 1 ? "" : "s"}.</b> Rote recomputed them from your approved rules. Read the chat to see which was right; past answers don't fail the build.</span></div>
       ) : null}
       {r.failed ? <ErrorNotice>{r.failed} test{r.failed === 1 ? "" : "s"} failed. The tool still runs, but check the failing cases before relying on it.</ErrorNotice> : null}
-      <div className="seg" role="group" aria-label="Show tests">
-        <button aria-pressed={cat === "all"} onClick={() => setCat("all")}>All {r.total}</button>
-        {(Object.keys(CAT) as Category[]).map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}>{CAT[c].label}</button>)}
-      </div>
+      {cat !== "all" ? <p style={{ fontSize: 13 }}>Showing {CAT[cat].label.toLowerCase()} · <button className="btn quiet small" onClick={() => setCat("all")}>Show all {r.total}</button></p> : null}
       <table className="ruled">
-        <colgroup><col style={{ width: 64 }} /><col style={{ width: "30%" }} /><col /><col /><col style={{ width: 128 }} /></colgroup>
+        <colgroup><col style={{ width: 60 }} /><col style={{ width: "28%" }} /><col style={{ width: "22%" }} /><col /><col style={{ width: 128 }} /></colgroup>
         <thead><tr><th>No.</th><th>Case</th><th>Expected</th><th>Tool gave</th><th>Result</th></tr></thead>
         <tbody>
           {rows.map((o: TestOutcome) => (
@@ -289,8 +286,8 @@ function TestsTab({ tool }: { tool: ToolDetail }) {
                 {o.source ? <div><button className="btn quiet small" style={{ padding: 0, minHeight: 0 }} onClick={() => openConversation(o.source!.conversationId)}>{o.source.conversationId}</button></div> : null}
                 {o.input && o.category !== "history" ? <div className="mono muted" style={{ fontSize: 11, marginTop: 2 }}>{JSON.stringify(o.input).slice(0, 110)}{JSON.stringify(o.input).length > 110 ? "…" : ""}</div> : null}
               </td>
-              <td className="mono">{o.expected}</td>
-              <td className="mono">{o.actual}{o.detail && o.status !== "pass" ? <div style={{ color: "var(--rule)", fontFamily: "var(--ui)", fontSize: 12, marginTop: 4 }}>{o.detail}</div> : null}</td>
+              <td className="mono">{o.expected.split(", ").map((x, i) => <div key={i}>{x}</div>)}</td>
+              <td className="mono">{o.actual.split(/, (?=[a-z_]+ = |R\d+ )/).map((x, i) => <div key={i}>{x}</div>)}{o.detail && o.status !== "pass" ? <div style={{ color: "var(--rule)", fontFamily: "var(--ui)", fontSize: 12, marginTop: 4 }}>{o.detail}</div> : null}</td>
               <td>{o.status === "pass" ? <span className="tag carbon">Pass</span> : o.status === "disagree" ? <span className="tag canary">Past AI differs</span> : <span className="tag rule">Fail</span>}</td>
             </tr>
           ))}

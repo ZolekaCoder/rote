@@ -38,7 +38,7 @@ export function OpportunitiesPage({ selected }: { selected?: string }) {
           {o.automatable === true ? (o.stage === "tested" ? <span className="tag pink">Tool ready</span> : o.stage === "compiled" ? <span className="tag pink">Compiled</span> : o.stage === "specified" ? <span className="tag canary">{o.approved}/{o.ruleCount} rules</span> : o.stage === "approved" ? <span className="tag canary">Ready to compile</span> : <span>Deterministic</span>) : o.automatable === false ? <span className="tag plain">Needs judgment</span> : <span className="tag plain">Not judged</span>}
         </span>
       </span>
-      <span className="end">{o.automatable === true ? `~${Math.round(o.callsPerMonth)}/mo` : o.automatable === false ? "keep AI" : ""}</span>
+      <span className="end">{o.automatable === true ? `~${Math.round(o.callsPerMonth)}/mo` : o.automatable === false ? <span style={{ fontFamily: "var(--ui)", color: "var(--ink-3)" }}>keep AI</span> : ""}</span>
     </a>
   );
 
@@ -72,19 +72,19 @@ export function OpportunitiesPage({ selected }: { selected?: string }) {
           ) : null}
           {auto.filter(visible).length === 0 && filter !== "all" ? <div className="ledger-group">Nothing here yet. {filter === "awaiting" ? "Draft a spec to start approving rules." : "Compile an approved spec to see it here."}</div> : null}
         </div>
-        {current ? <div ref={(el) => { if (el && selected && window.innerWidth < 1180) el.scrollIntoView({ block: "start" }); }}><Detail key={current.id} opp={current} /></div> : null}
+        {current ? <div className="detail-wrap" ref={(el) => { if (el && selected && window.innerWidth < 1180) el.scrollIntoView({ block: "start" }); }}><Detail key={current.id} opp={current} /></div> : null}
       </div>
     </>
   );
 }
 
-function Evidence({ opp }: { opp: OppView }) {
+function Evidence({ opp, limit = 4 }: { opp: OppView; limit?: number }) {
   const { openConversation } = useApp();
   return (
     <div className="section">
       <span className="box-label"><span>Evidence · seen in {opp.count} chats{opp.firstSeen ? ` since ${fmtDate(opp.firstSeen)}` : ""}</span><span className="muted" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>Open a chat to read it</span></span>
       <div className="evidence">
-        {opp.samples.slice(0, 4).map((s) => (
+        {opp.samples.slice(0, limit).map((s) => (
           <button key={s.conversationId} className="q" onClick={() => openConversation(s.conversationId)}>
             <span>“{s.quote}”</span>
             <span className="d">{fmtDate(s.date)}</span>
@@ -256,6 +256,8 @@ function SpecSheet({ opp, draft, update, compile, compiling, error, compileIssue
         <span className="serial">No. {opp.id}</span>
       </div>
 
+      <Evidence opp={opp} limit={2} />
+
       <div className="section">
         <span className="box-label">Inputs · what you fill in each time</span>
         <div className="grid-form">
@@ -355,8 +357,6 @@ function SpecSheet({ opp, draft, update, compile, compiling, error, compileIssue
         </div>
         <p className="muted" style={{ fontSize: 12.5 }}>{spec.examples.length} past answers from your chats become tests, alongside boundary, invalid and never-seen inputs.</p>
       </div>
-
-      <Evidence opp={opp} />
 
       {draft.issues.filter((i) => !i.where.startsWith("rule") && !i.where.startsWith("param") && !i.where.startsWith("output")).map((i) => <ErrorNotice key={i.where + i.message}>{i.where}: {i.message}</ErrorNotice>)}
       {error ? <ErrorNotice>{error}{compileIssues.length ? <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{compileIssues.map((i) => <li key={i.where + i.message}>{i.where}: {i.message}</li>)}</ul> : null}</ErrorNotice> : null}

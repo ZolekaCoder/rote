@@ -26,7 +26,7 @@ export function Strip({ stage, approved, total, tests, compact }: { stage: Stage
         if (s.key === "tested" && tests) v = tests.failed ? `${tests.failed} failing` : `${tests.passed} / ${tests.total}`;
         return (
           <div key={s.key} role="listitem" className={`${done ? "" : "todo"} ${now ? `now ${i >= 3 ? "pinkc" : ""}` : ""}`} aria-current={now ? "step" : undefined}>
-            <div className="k">{i + 1} {s.label}</div>
+            <div className="k"><span className="long">{i + 1} {s.label}</span><span className="short">{i + 1} {s.label.split(" ").pop()}</span></div>
             <div className="v">{done && !(s.key === "approved" && total) && !(s.key === "tested" && tests) ? <Icon name="check" size={14} /> : null}{v}</div>
           </div>
         );
