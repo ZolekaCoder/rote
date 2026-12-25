@@ -320,3 +320,5 @@ dialog.drawer::backdrop { background: rgba(30, 31, 36, 0.28); }
 .seg button:disabled + button { border-left: 1px solid var(--ink); }
 .field input::placeholder, .field textarea::placeholder { color: #8a8b92; }
 .dock { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 12px; padding: 12px 0 14px; background: var(--stock); border-top: 1px solid var(--rule-hair); box-shadow: 0 -10px 18px -12px rgba(30, 31, 36, 0.18); }
+@media (max-width: 1180px) { .sheet, .sheet-head { scroll-margin-top: 64px; } }
+@media (max-width: 860px) { .dock .actions .note { display: none; } .dock { gap: 8px; padding: 8px 0 10px; } }

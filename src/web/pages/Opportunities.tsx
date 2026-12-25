@@ -183,7 +183,7 @@ function Detail({ opp }: { opp: OppView }) {
     return (
       <section className="sheet" aria-label={opp.name}>
         {head}
-        <div className="notice"><Icon name="spark" /><div><b>{opp.automatable === false ? "Keep using AI for this." : "Not judged yet."}</b> {opp.why}</div></div>
+        <div className="notice"><Icon name="edit" /><div><b>{opp.automatable === false ? "Keep using AI for this." : "Not judged yet."}</b> {opp.why}</div></div>
         <Evidence opp={opp} />
         <p className="muted" style={{ fontSize: 13 }}>About {Math.round(opp.callsPerMonth)} requests a month. Rote only compiles tasks with one right answer, so this stays with your AI assistant.</p>
       </section>
@@ -249,7 +249,7 @@ function SpecSheet({ opp, draft, update, compile, compiling, error, compileIssue
           <h2>{spec.name}</h2>
           <p className="who">{spec.summary}</p>
           <p className="ai-label" style={{ marginTop: 6 }}>
-            <Icon name="spark" size={14} />
+            <Icon name="file" size={14} />
             {draft.engine === "claude" ? `Proposed by Claude from ${opp.count} chats${draft.repairs ? `, fixed ${draft.repairs}× by the type checker` : ""}. Check each rule before approving.` : `Proposed offline from ${opp.count} chats. Values come from your own words; check each rule.`}
           </p>
         </div>
