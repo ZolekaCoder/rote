@@ -240,6 +240,22 @@ function abExample(c: Conversation): Example | null {
   return { conversationId: c.id, note: `A ${m[2]}/${m[1]} vs B ${m[4]}/${m[3]}`, input: { visitors_a: +m[1], conversions_a: +m[2], visitors_b: +m[3], conversions_b: +m[4] }, expected: {} };
 }
 
+/** The whole sentence (or clause) around a match, trimmed to a readable length. */
+function sentenceAround(text: string, at: number, len: number): string {
+  const flat = text.replace(/\s+/g, " ");
+  let a = at, b = at + len;
+  while (a > 0 && !/[.!?\n]/.test(flat[a - 1])) a--;
+  while (b < flat.length && !/[.!?]/.test(flat[b])) b++;
+  let q = flat.slice(a, b + 1).trim();
+  if (q.length > 140) {
+    const rel = at - a;
+    const from = Math.max(0, rel - 50);
+    const cut = q.slice(from, from + 130);
+    q = (from > 0 ? "…" : "") + cut.replace(/^\S*\s/, from > 0 ? "" : "$&").trim() + (from + 130 < q.length ? "…" : "");
+  }
+  return q;
+}
+
 export function synthesizeOffline(opp: Opportunity, convs: Conversation[]): Spec | null {
   const a = ARCHETYPES.find((x) => x.key === opp.key);
   if (!a?.template) return null;
@@ -255,8 +271,7 @@ export function synthesizeOffline(opp: Opportunity, convs: Conversation[]): Spec
       for (const re of pats) {
         const m = t.match(re);
         if (m) {
-          const start = Math.max(0, (m.index ?? 0) - 30);
-          hits.push({ value: m[1], c, quote: (start > 0 ? "…" : "") + t.slice(start, (m.index ?? 0) + m[0].length + 10).replace(/\s+/g, " ").trim() + "…" });
+          hits.push({ value: m[1], c, quote: sentenceAround(t, m.index ?? 0, m[0].length) });
           break;
         }
       }

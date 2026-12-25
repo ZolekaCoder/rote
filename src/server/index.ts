@@ -67,7 +67,7 @@ function oppView(o: Opportunity) {
 function toolSummary(t: Tool) {
   const v = t.versions.find((x) => x.version === t.current)!;
   const runs = state.runs.filter((r) => r.slug === t.slug);
-  return { id: t.id, slug: t.slug, name: t.name, summary: t.summary, oppId: t.oppId, version: t.current, compiledAt: v.compiledAt, tests: { total: v.report.total, passed: v.report.passed, failed: v.report.failed, disagreements: v.report.disagreements }, runs: runs.length, apiRuns: runs.filter((r) => r.via === "api").length, lastRun: runs[runs.length - 1]?.at ?? null };
+  return { id: t.id, slug: t.slug, name: t.name, summary: t.summary, oppId: t.oppId, version: t.current, compiledAt: v.compiledAt, tests: { total: v.report.total, passed: v.report.total - v.report.failed, failed: v.report.failed, disagreements: v.report.disagreements }, runs: runs.length, apiRuns: runs.filter((r) => r.via === "api").length, lastRun: runs[runs.length - 1]?.at ?? null };
 }
 app.get("/api/state", (c) =>
   c.json({
@@ -246,7 +246,7 @@ app.get("/api/tools/:slug", (c) => {
     source: read("tool.mjs"),
     openapi: JSON.parse(read("openapi.json") || "{}"),
     versions: t.versions.map((x) => ({ version: x.version, compiledAt: x.compiledAt, passed: x.report.passed, total: x.report.total, failed: x.report.failed, sourceHash: x.sourceHash })),
-    runs: state.runs.filter((r) => r.slug === t.slug).slice(-50).reverse(),
+    recentRuns: state.runs.filter((r) => r.slug === t.slug).slice(-50).reverse(),
   });
 });
 
