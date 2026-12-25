@@ -17,7 +17,7 @@ And one way out. Tools you add to your **library** are served by a single person
 Rote is not published to npm yet. You need Node 20 or later.
 
 ```sh
-git clone <this repository> rote && cd rote
+git clone https://github.com/ZolekaCoder/rote.git rote && cd rote
 npm install
 npm run build
 npm link                 # puts `rote` on your PATH
@@ -81,6 +81,8 @@ rote mcp config                      # your connector address, token and the set
 Whichever path drafts the spec, Rote checks it the same way. A quote, past input or past answer that does not appear word for word in the cited chat is dropped, and Rote tells you which. Formulas are type-checked, and nothing is built until every rule has a person's decision. **Built tools never need a key or a network.**
 
 ## How it works
+
+Source diagram: [`docs/architecture.drawio`](docs/architecture.drawio) (open in draw.io / diagrams.net).
 
 ```
 export ──parse──▶ conversations ──discover──▶ suggestions (with quotes)
