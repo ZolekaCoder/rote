@@ -1,0 +1,11 @@
+import { readFileSync } from "node:fs";
+import { parseImport } from "../src/discovery/parse";
+import { discoverOffline } from "../src/discovery/offline";
+import { synthesizeWithClaude } from "../src/discovery/claude";
+import { checkSpec } from "../src/engine/spec";
+const convs = parseImport(readFileSync("data/sample/conversations.json", "utf8"));
+const opp = discoverOffline(convs).find((o) => o.key === (process.argv[2] ?? "roas-cac"))!;
+const t = Date.now();
+const { spec, repairs } = await synthesizeWithClaude(opp, convs, (m) => console.error("…", m));
+console.log(JSON.stringify(spec, null, 1));
+console.error("repairs", repairs, "issues", checkSpec(spec).issues, "secs", (Date.now() - t) / 1000);
